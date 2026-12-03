@@ -11,6 +11,14 @@
 
 Each Zenodo version has its own DOI. When a new archive is public, match its release tag to the version and DOI in [CITATION.cff](../CITATION.cff). Update the badge and BibTeX entry in the [repository README](../README.md) and the archive link in the [documentation index](README.md). Link to public article pages once they are available.
 
+## Submission records
+
+As of 4 December 2026, arXiv lists the submission under Number Theory (math.NT), with no cross-list. The Comments field reads:
+
+> 19 pages. Lean formalization and verification instructions: https://github.com/YinkaiYu/pi-base-b-irrationality-exponent
+
+Hexagon has received the manuscript for moderation under work identifier `hexagon:2612.00356`. When either platform announces the paper, replace its status in the [documentation index](README.md) with the public article link and add that link to the [repository README](../README.md).
+
 ## Next actions for maintainers
 
 1. **Before publishing on GitHub Pages:** Ensure GitHub Repository Settings -> Pages -> Source is set to **GitHub Actions** so [.github/workflows/pages.yml](../.github/workflows/pages.yml) publishes [paper/main.html](../paper/main.html) as the root `index.html` alongside downloadable `main.pdf`, `refs.bib`, and SVG figures.
