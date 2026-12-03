@@ -1,21 +1,28 @@
-# Writing and reviewing the manuscript
+# Manuscript architecture
 
-[main.tex](../paper/main.tex) contains the question, the interpolation input and the common-divisor lemma. [conclusion.tex](../paper/conclusion.tex) completes the parameter argument, proves the applications and holds the bibliography. Read them in that order.
+The manuscript is written as a single LaTeX document at [paper/main.tex](../paper/main.tex) backed by the bibliography database [paper/refs.bib](../paper/refs.bib), compiling to [paper/main.pdf](../paper/main.pdf). Synchronized [paper/figures/parameter-wedge.svg](../paper/figures/parameter-wedge.svg), [paper/main.md](../paper/main.md), and [paper/main.html](../paper/main.html) editions are generated deterministically by [scripts/export_paper.py](../scripts/export_paper.py).
 
-## A reader's path through the proof
+## Template and visual aids
 
-1. **Start with rounding.** The nearest integer to $b^n\pi$ already gives an error of at most $1/(2b^n)$. The theorem excludes a fixed improvement in the exponent infinitely often. Fix the base before choosing the threshold and say that the numerator need not be coprime to it.
-2. **Explain why an interpolation minor appears.** Exceptionally close approximants would produce a nonzero determinant that analysis forces to be small. Explain the roles of the rows and columns before displaying their multi-indices. The separated-weight interpolation theorem supplies nonvanishing. Identify its hypotheses, including the order in which the weights may be selected.
-3. **Show the original arithmetic step in full.** After denominators are cleared, every row is a sum of integer vectors with labels. Equal labels give equal vector rows, hence zero determinant. There are too few labels of low weight to fill a surviving term. Show where the common base enters, how the least power survives summation, and how undoing the row scaling cancels the row cost.
-4. **Close both analytic alternatives.** Keep the gain and loss in the same normalization. Show why the parameter interval is nonempty for every exponent above one. Choose the dimension before the approximation scales. Take the polynomial-degree limit only after these choices are fixed.
-5. **Let each application earn its place.** For smooth denominators the covering base varies over a *finite* list. This is why individual thresholds suffice. For convergents, write down the inverse-square error and apply the smooth bound. For binary digits, identify exactly how a gap between successive ones creates a good truncation.
+- **Document design:** Standard `article` class (11pt, A4, 1.08 leading) with `mathpazo` (`[sc]`, Palatino typography), `microtype`, `titlesec`, `fancyhdr`, `tcolorbox` theorem callout boxes, `booktabs` tables, `tikz` diagrams, and `cleveref`.
+- **Bibliography style:** `\bibliographystyle{plain}` prints complete author names for every entry in References.
+- **Visual guides:**
+  - Figure 1 (`fig:wedge` in Section 1.2) plots the admissible wedge $A^2 < \theta < A < 1$ near $(1,1)$, contrasting the $\nu = 2$ general-denominator threshold $A = (1+\theta)/2$ against the common-base boundary $A = (1+\nu\theta)/(1+\nu)$ for $\nu \in \{2.0, 1.5, 1.2\}$.
+  - Section 3.1 includes a $2 \times 2$ Padé non-vanishing determinant toy calculation illustrating the low-weight label mechanism before the general divisibility lemma.
+  - Table 1 (`tab:params` in Section 4) lists the strict parameter dependency order $\nu \to (\theta, A, B, C, \eta) \to (m, K) \to F \to (w_0, v_0) \to (q_i, w_i) \to H$.
 
-## Editorial practice
+## Section-by-section structure
 
-A useful model for a mathematical exposition is to give the simplest calculation that reveals the mechanism, state a lemma at the point it becomes necessary, and follow its proof with the consequence the reader was waiting for. Aim for that clarity in the spirit of the writing of Yu Deng. Use original prose.
+| Section | Contents |
+| --- | --- |
+| Section 1 | Introduction: Theorem 1.1 ($\mu_b(\pi) = 1$), Theorem 1.2 ($S$-smooth lower bound), Corollaries 1.3 and 1.4 (continued-fraction prime factors and base-$b$ digit changes), literature context (Subsection 1.1), proof overview with Figure 1 (Subsection 1.2), notation conventions (Subsection 1.3), and AI Declaration (Subsection 1.4). |
+| Section 2 | Separated-weight interpolation input (Theorem 2.1, quoted from the upstream $\mu(\pi)=2$ paper), minor $\mathcal{M}_H$ setup, and Proposition 2.2 (analytic upper bound derived via exact period shifts and Laurent's degree-collision determinant estimate). |
+| Section 3 | Gaussian-integer determinant divisibility lemma (Lemma 3.1), row decomposition of the denominator-cleared matrix $\widetilde{\mathcal{M}}_H$ (Lemma 3.2, with piecewise definition of $v_{j',a,\ell}$), and Proposition 3.3 (common-base arithmetic lower bound using $A_0 = \max\{0, \lceil(AH - H/w_*)/\log b\rceil\}$ and $E_{\mathrm{ar}} = \frac{\Lambda F m}{v_0} + \frac{1}{w_*}$). |
+| Section 4 | Parameter selection lemma (Lemma 4.1, including explicit $C > 1$), finite-dimensional lattice-point asymptotics (Lemma 4.2), and contradiction proof of Theorem 1.1. |
+| Section 5 | $S$-smooth covering lemma (Lemma 5.1) and proofs of Theorem 1.2, Corollary 1.3, and Corollary 1.4, followed by the closing remark specifying Theorem 2.1 input and Lean formalization boundaries. |
 
-Introduce a symbol when it will save the reader work over several lines. If it appears only once, try writing the quantity itself. Define a symbol before first use and distinguish strict inequalities, limiting assertions and uniformity. Replace internal vocabulary with the actual mathematical object. Prefer direct affirmative sentences. Use colons and semicolons sparingly. Read each transition as someone encountering the paper for the first time.
+## Conventions and hygiene
 
-## Review a changed proof on paper
-
-Cover the formalization section and read the argument sequentially. For each imported result, locate the exact statement, match its variables and verify each hypothesis. For a modified estimate, derive the modification even if the source proves a nearby case. In particular, explain which analytic steps use only positivity of the proposed exponent and why the truncation error fits the final budget. Reopen a gap as a mathematical question until a derivation or a matching citation closes it. Use the [verification guide](verification.md) after this review.
+- Compile in `paper/` with `latexmk -pdf -bibtex -interaction=nonstopmode -halt-on-error main.tex`.
+- Ensure zero `Overfull \hbox`, zero BibTeX warnings (`warning$ -- 0`), and zero undefined citation or reference warnings.
+- Remove auxiliary TeX build artifacts after running [scripts/export_paper.py](../scripts/export_paper.py) so `paper/` keeps only `main.tex`, `refs.bib`, `main.pdf`, `main.md`, `main.html`, and `figures/parameter-wedge.svg`.

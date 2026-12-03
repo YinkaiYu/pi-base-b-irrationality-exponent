@@ -1,7 +1,11 @@
 # Research notes
 
-Use this directory for work that a later mathematician could pick up independently. Create a dated Markdown note when an investigation yields an argument, obstruction or decision worth preserving. Name the file after the mathematical question.
+Use this directory to record standalone mathematical investigations—new lemmas, counterexamples, or obstructions—so a reader can verify or extend them independently.
 
-Start with the proposed statement and its quantifiers. Give a motivating example if it clarifies the question. Cite the result being extended, derive the key steps and mark the first unresolved implication. For a counterexample state precisely which inference it rules out. Give enough detail to reproduce any finite computation, including the input and what the output establishes.
+Each note should be a dated Markdown file named after the mathematical question and include:
+1. The proposed statement with explicit quantifiers.
+2. Context and relation to the main manuscript ([paper/main.tex](../paper/main.tex)).
+3. A complete derivation or explicit counterexample identifying the exact obstruction.
+4. Verification status (paper proof only, finite calculation with input/output, or checked Lean declaration).
 
-Close with the strongest justified conclusion, a link to relevant code or literature, and the next mathematical question. Where a result is checked in Lean, name the declaration and commit. Where it has only a paper proof, say so. When a result enters the manuscript, link the note to the new statement and update the [handoff](../docs/handoff.md).
+When a result enters the manuscript, link it in [docs/handoff.md](../docs/handoff.md).

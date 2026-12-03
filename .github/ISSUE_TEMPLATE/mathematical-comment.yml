@@ -1,0 +1,34 @@
+name: Mathematical Comment or Erratum
+description: Report a mathematical question, proof clarification, citation check, or typographic issue in the manuscript.
+title: "[Manuscript]: "
+labels: ["manuscript"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reading the manuscript carefully. Please identify the exact section, result number, or equation in `paper/main.tex` (or the synchronized `paper/main.md` / `paper/main.html`).
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Manuscript edition inspected
+      options:
+        - PDF (paper/main.pdf)
+        - Online HTML Reader (paper/main.html)
+        - Markdown (paper/main.md)
+        - LaTeX source (paper/main.tex)
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Section, theorem, or page reference
+      placeholder: "e.g., Proposition 3.3, Equation (14), Section 4.1"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Description of comment or correction
+      description: Explain the mathematical point, missing hypothesis, notation question, or bibliographic fix.
+    validations:
+      required: true

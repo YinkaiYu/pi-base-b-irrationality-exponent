@@ -1,0 +1,31 @@
+name: Formalization or Build Issue
+description: Report an issue reproducing the Lean 4.36.0 verification, LaTeX build, or export script.
+title: "[Build / Verification]: "
+labels: ["verification"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Lean 4.36.0 verification (scripts/check.sh)
+        - LaTeX PDF compilation (paper/main.tex)
+        - HTML/Markdown exporter (scripts/export_paper.py)
+        - GitHub Pages deployment
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, WSL/Linux distribution, Lean/elan version, or TeX Live / Python version.
+      placeholder: "e.g., Ubuntu 24.04 on WSL2, Lean 4.36.0, TeX Live 2023, Python 3.12"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Command and full error output
+      render: shell
+    validations:
+      required: true
