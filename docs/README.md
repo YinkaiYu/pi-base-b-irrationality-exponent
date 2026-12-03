@@ -8,3 +8,4 @@ As of 4 December 2026, the preprint has been submitted to arXiv in Number Theory
 - [Bibliography log](references.md): verified publication data and mathematical scope for all 27 entries in [paper/refs.bib](../paper/refs.bib).
 - [Verification guide](verification.md): exact check matrix, Paper-to-Lean coverage boundaries, and paper vs Lean estimate notes.
 - [Handoff notes](handoff.md): current repository status, clean-build discipline, and maintainer checklist.
+- [Chinese popular-science article (Zhihu)](zhihu-explainer.md): accessible Chinese explainer covering the motivation, main results, proof intuition, and Lean 4 verification for readers with undergraduate calculus and linear algebra.
