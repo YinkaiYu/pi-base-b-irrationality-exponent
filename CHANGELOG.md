@@ -2,6 +2,10 @@
 
 All notable updates to the manuscript, synchronized readers, repository infrastructure, and verification records are documented in this file.
 
+## [1.2.1] - 2026-12-04
+
+- Corrected the DOI for reference [12], Fischler and Rivoal, to [10.1007/s00229-017-0933-8](https://doi.org/10.1007/s00229-017-0933-8) in the bibliography source and web editions. The typeset bibliography gives the journal, volume, year, and pages.
+
 ## [1.2.0] - 2026-12-04
 
 - Lean now covers all 12 numbered results in the manuscript. The theorem index and recorded axiom audit accompany the proofs.

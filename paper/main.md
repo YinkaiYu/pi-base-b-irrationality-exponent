@@ -816,7 +816,7 @@ Dividing by $\log N$ and letting $N \to \infty$ proves that the count of digits 
 11. P. Erdős and K. Mahler. Some arithmetical properties of the convergents of a continued fraction. *J. London Math. Soc.*, s1-14(1):12–18, 1939. [doi:10.1112/jlms/s1-14.1.12](https://doi.org/10.1112/jlms/s1-14.1.12)
 
 <a id="ref-fischler-rivoal2018"></a>
-12. Stéphane Fischler and Tanguy Rivoal. Rational approximation to values of $G$-functions, and their expansions in integer bases. *Manuscripta Math.*, 155:579–595, 2018. [doi:10.1007/s00229-017-0975-2](https://doi.org/10.1007/s00229-017-0975-2)
+12. Stéphane Fischler and Tanguy Rivoal. Rational approximation to values of $G$-functions, and their expansions in integer bases. *Manuscripta Math.*, 155:579–595, 2018. [doi:10.1007/s00229-017-0933-8](https://doi.org/10.1007/s00229-017-0933-8)
 
 <a id="ref-hata1993"></a>
 13. Masayoshi Hata. Rational approximations to $\pi$ and some other numbers. *Acta Arith.*, 63(4):335–349, 1993. [doi:10.4064/aa-63-4-335-349](https://doi.org/10.4064/aa-63-4-335-349)
