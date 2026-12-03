@@ -7,6 +7,9 @@ Institute of Physics, Chinese Academy of Sciences · [`yuyinkai@iphy.ac.cn`](mai
 
 [![Online Reader](https://img.shields.io/badge/Reader-HTML-blue)](https://www.yykspace.com/pi-base-b-irrationality-exponent/)
 [![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24798489-blue)](https://doi.org/10.5281/zenodo.24798489)
+[![Hexagon 2612.00356v3](https://img.shields.io/badge/Hexagon-2612.00356v3-blue)](https://hexagonmath.org/2612.00356v3)
+[![Diderot preprint](https://img.shields.io/badge/Diderot-OA%3A397a54d2-blue)](https://projectdiderot.com/papers/397a54d2-9f76-4422-a766-76c1f52d7435)
+[![alphaXiv AI Track](https://img.shields.io/badge/alphaXiv-AI_Track-b31b1b)](https://www.alphaxiv.org/abs/2612.pi-base-b-irrationality-exponent)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blueviolet)](lean/Main.lean)
 
 </div>
