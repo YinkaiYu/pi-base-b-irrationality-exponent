@@ -77,7 +77,7 @@ $$
 \pi = d_0 + \sum_{k=1}^{\infty} \frac{d_k}{b^k}, \qquad d_0 = \lfloor \pi \rfloor = 3, \quad d_k \in \{0, 1, \dots, b-1\} \text{ for } k \ge 1,
 $$
 
-and let $C_b(N) = \#\{1 \le k \le N : d_k \ne d_{k+1}\}$ count the digit changes among the first $N$ fractional digits.
+and let $C_b(N) = \#\{1 \le k \le N : d_k \ne d_{k+1}\}$ count the indices $k \le N$ at which the digit changes from $d_k$ to $d_{k+1}$.
 
 <a id="corollary-1-4"></a>
 > **Corollary 1.4.** Let $b \ge 2$ be an integer.

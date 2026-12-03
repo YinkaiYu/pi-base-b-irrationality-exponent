@@ -59,8 +59,8 @@ ZH_MAP: dict[str, str] = {
 
     "Write the base-$b$ expansion of $\\pi$ as": "将 $\\pi$ 的 $b$ 进制展开写作",
 
-    "and let $C_b(N) = \\#\\{1 \\le k \\le N : d_k \\ne d_{k+1}\\}$ count the digit changes among the first $N$ fractional digits.":
-        "并记 $C_b(N) = \\#\\{1 \\le k \\le N : d_k \\ne d_{k+1}\\}$ 为前 $N$ 位小数数字中的数位变化次数。",
+    "and let $C_b(N) = \\#\\{1 \\le k \\le N : d_k \\ne d_{k+1}\\}$ count the indices $k \\le N$ at which the digit changes from $d_k$ to $d_{k+1}$.":
+        "并记 $C_b(N) = \\#\\{1 \\le k \\le N : d_k \\ne d_{k+1}\\}$ 为满足 $k \\le N$ 且第 $k$ 位与第 $k+1$ 位数字不同的下标个数。",
 
     "Let $b \\ge 2$ be an integer.": "设 $b \\ge 2$ 为整数。",
 

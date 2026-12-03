@@ -435,7 +435,7 @@
 </section>
 <p>Write the base-<span class="math-inline">$b$</span> expansion of <span class="math-inline">$\pi$</span> as</p>
 <div class="math-block">$$\pi = d_0 + \sum_{k=1}^{\infty} \frac{d_k}{b^k}, \qquad d_0 = \lfloor \pi \rfloor = 3, \quad d_k \in \{0, 1, \dots, b-1\} \text{ for } k \ge 1,$$</div>
-<p>and let <span class="math-inline">$C_b(N) = \#\{1 \le k \le N : d_k \ne d_{k+1}\}$</span> count the digit changes among the first <span class="math-inline">$N$</span> fractional digits.</p>
+<p>and let <span class="math-inline">$C_b(N) = \#\{1 \le k \le N : d_k \ne d_{k+1}\}$</span> count the indices <span class="math-inline">$k \le N$</span> at which the digit changes from <span class="math-inline">$d_k$</span> to <span class="math-inline">$d_{k+1}$</span>.</p>
 <section id="corollary-1-4" class="env-card">
 <p><span class="env-title">Corollary 1.4.</span> Let <span class="math-inline">$b \ge 2$</span> be an integer.</p>
 <ol class="alpha-list">
@@ -894,7 +894,7 @@ L := \lim_{H \to \infty} \frac{\eta^2 M}{H N_A(H)} &= \frac{\eta^2}{2(m+1)} \lef
 </section>
 <p>将 <span class="math-inline">$\pi$</span> 的 <span class="math-inline">$b$</span> 进制展开写作</p>
 <div class="math-block">$$\pi = d_0 + \sum_{k=1}^{\infty} \frac{d_k}{b^k}, \qquad d_0 = \lfloor \pi \rfloor = 3, \quad d_k \in \{0, 1, \dots, b-1\} \text{ for } k \ge 1,$$</div>
-<p>并记 <span class="math-inline">$C_b(N) = \#\{1 \le k \le N : d_k \ne d_{k+1}\}$</span> 为前 <span class="math-inline">$N$</span> 位小数数字中的数位变化次数。</p>
+<p>并记 <span class="math-inline">$C_b(N) = \#\{1 \le k \le N : d_k \ne d_{k+1}\}$</span> 为满足 <span class="math-inline">$k \le N$</span> 且第 <span class="math-inline">$k$</span> 位与第 <span class="math-inline">$k+1$</span> 位数字不同的下标个数。</p>
 <section id="corollary-1-4-zh" class="env-card">
 <p><span class="env-title">推论1.4。</span> 设 <span class="math-inline">$b \ge 2$</span> 为整数。</p>
 <ol class="alpha-list">
