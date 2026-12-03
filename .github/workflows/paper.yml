@@ -43,13 +43,6 @@ jobs:
           root_file: main.tex
           compiler: latexmk
           args: -pdf -bibtex -interaction=nonstopmode -halt-on-error
-          extra_system_packages: |
-            texlive-latex-recommended
-            texlive-latex-extra
-            texlive-fonts-recommended
-            texlive-science
-            texlive-bibtex-extra
-            latexmk
 
       - name: Verify zero BibTeX or LaTeX reference warnings
         run: |
