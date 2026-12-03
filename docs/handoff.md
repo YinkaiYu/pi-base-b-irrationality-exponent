@@ -17,7 +17,7 @@ As of 4 December 2026, arXiv lists the submission under Number Theory (math.NT),
 
 > 19 pages. Lean formalization and verification instructions: https://github.com/YinkaiYu/pi-base-b-irrationality-exponent
 
-Hexagon published [hexagon:2612.00356v3](https://hexagonmath.org/2612.00356v3). When arXiv announces the paper, replace its submission status in the [documentation index](README.md) with the public article link and add that link to the [repository README](../README.md).
+Hexagon published [hexagon:2612.00356v3](https://hexagonmath.org/2612.00356v3). Diderot published [OA:397a54d2](https://projectdiderot.com/papers/397a54d2-9f76-4422-a766-76c1f52d7435) as version 1 with the Zenodo DOI and the tagged Lean source. When arXiv announces the paper, replace its submission status in the [documentation index](README.md) with the public article link and add that link to the [repository README](../README.md).
 
 ## Next actions for maintainers
 
