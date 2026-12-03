@@ -51,16 +51,25 @@ Even with $\mu(\pi) = 2$ known from the upstream separated-weight interpolation 
 
 ## Paper-to-Lean Verification Map
 
-| Paper statement | Lean declaration ([`lean/Main.lean`](lean/Main.lean)) | Verification scope |
-| --- | --- | --- |
-| Theorem 1.1 ($\mu_b(\pi) = 1$) | `PiPower.base_exponent` | Machine-checked in Lean 4.36.0 (`propext`, `Classical.choice`, `Quot.sound`) |
-| Theorem 1.1 (power bound) | `PiPower.power_bound` | Machine-checked in Lean 4.36.0 |
-| Theorem 1.2 (finite generators) | `PiPower.smooth_bound` | Machine-checked in Lean 4.36.0 |
-| Theorem 1.2 ($S$-smooth form) | `PiPower.prime_support_bound` | Machine-checked in Lean 4.36.0 |
-| Corollary 1.3 ($\delta = 1$ / $q^{-2}$ approximants) | `PiPower.large_prime_of_good_approximation` | Lean proves the $\delta = 1$ case (`q^{-2}`); arbitrary $\delta > 0$ and convergents follow from `PiPower.prime_support_bound` via Section 5.2 |
-| Corollary 1.4 (base-*b* digits) | — | Proved on paper from Theorem 1.2 in Section 5.2 |
+All twelve numbered results in the manuscript—together with the orbit-distance characterization in the Introduction—are formalized and verified in Lean 4.36.0 using only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-See [docs/verification.md](docs/verification.md) and [verification/axioms.txt](verification/axioms.txt) for exact details on axioms, upstream provenance, and proof-to-Lean correspondence.
+| Paper statement | Lean declaration ([`lean/Main.lean`](lean/Main.lean)) |
+| --- | --- |
+| Introduction | `PiPower.pi_orbit_log_tendsto_zero`, `PiPower.pi_exponent_eq_one_add_orbit_limsup`, `PiPower.extendedExponent_eq_one_add_orbit_limsup` |
+| Theorem 1.1 ($\mu_b(\pi) = 1$) | `PiPower.base_exponent`, `PiPower.power_bound` |
+| Theorem 1.2 ($S$-smooth lower bound) | `PiPower.prime_support_bound`, `PiPower.smooth_bound` |
+| Corollary 1.3 (prime factors, every $\delta > 0$ & convergents) | `PiPower.large_prime_of_approximation`, `PiPower.large_prime_of_good_approximation`, `PiPower.greatest_prime_tendsto`, `PiPower.convergent_greatest_prime_tendsto` |
+| Corollary 1.4 (base-*b* digit runs & changes) | `PiPower.fractionalDigit_eq_digits`, `PiPower.pi_no_constant_digit_block`, `PiPower.pi_change_density`, `PiPower.pi_other_digit_density`, `PiPower.pi_binary_digit_density` |
+| Theorem 2.1 (separated-weight interpolation) | `PiNormality.PaperInterpolation.separated_weight_interpolation` |
+| Lemma 2.2 (simplex asymptotics) | `PiNormality.PaperAnalysis.simplex_asymptotics` |
+| Proposition 2.3 (analytic upper bound) | `PiNormality.PaperAnalysis.analytic_upper_bound` |
+| Lemma 3.1 (common-power divisibility) | `PiOrbit.Determinant.row_decomposition_dvd_det` |
+| Lemma 3.2 (row decomposition) | `PiNormality.ClearedMinor.selectedMinor_row_decomposition` |
+| Proposition 3.3 (arithmetic lower bound) | `PiNormality.ClearedMinor.selectedMinor_normalized_lower_exact` |
+| Lemma 4.1 (parameter choice & ratio limits) | `PiNormality.PaperAnalysis.exists_rational_parameters_with_gap`, `PiNormality.PaperAnalysis.dimension_ratio_limits` |
+| Lemma 5.1 ($S$-smooth covering) | `PiPower.smooth_covering` |
+
+See the [verification guide](docs/verification.md), the [paper-to-Lean audit manifest](verification/paper-theorems.json), and the [axiom report](verification/axioms.txt) for full details.
 
 ---
 
