@@ -1,6 +1,6 @@
 <div align="center">
 
-# The base-$b$ irrationality exponent of $\pi$ is one
+<h1>The base-<em>b</em> irrationality exponent of &pi; is one</h1>
 
 **Yin-Kai Yu**  
 Institute of Physics, Chinese Academy of Sciences · [`yuyinkai@iphy.ac.cn`](mailto:yuyinkai@iphy.ac.cn)
@@ -20,7 +20,7 @@ Institute of Physics, Chinese Academy of Sciences · [`yuyinkai@iphy.ac.cn`](mai
 
 | Edition | Description | Link |
 | --- | --- | --- |
-| **Online HTML Reader** | Interactive KaTeX reader with sticky table of contents, light/dark theme toggle, and one-click BibTeX copy (deployed via GitHub Pages) | [`www.yykspace.com/...`](https://www.yykspace.com/pi-base-b-irrationality-exponent/) |
+| **Online HTML Reader** | Bilingual (EN / 中文) KaTeX reader with sticky table of contents, light/dark theme toggle, and one-click BibTeX copy (deployed via GitHub Pages) | [`www.yykspace.com/...`](https://www.yykspace.com/pi-base-b-irrationality-exponent/) |
 | **Compiled PDF** | Publication-grade Palatino (`article` + `mathpazo`) manuscript | [`paper/main.pdf`](paper/main.pdf) |
 | **Synchronized Markdown** | GitHub-native MathJax edition kept in exact numbering lockstep with the PDF | [`paper/main.md`](paper/main.md) |
 | **LaTeX & BibTeX Source** | Authoritative mathematical source and Crossref-verified bibliography (27 entries) | [`paper/main.tex`](paper/main.tex) · [`paper/refs.bib`](paper/refs.bib) |
