@@ -982,11 +982,13 @@ def render_blocks_html(blocks: list[dict], state: DocState, lang: str = "en") ->
         t = blk["type"]
         if t == "section":
             title_html = render_inline(t_fn(blk["title"]), state, True, id_suffix)
-            toc_list.append((1, f"{blk['num']}. {title_html}", f"{blk['id']}{id_suffix}"))
+            toc_title_html = re.sub(r"</?a\b[^>]*>", "", title_html)
+            toc_list.append((1, f"{blk['num']}. {toc_title_html}", f"{blk['id']}{id_suffix}"))
             out.append(f'<h2 id="{blk["id"]}{id_suffix}" class="sec-heading"><span class="sec-num">{blk["num"]}.</span> {title_html}</h2>')
         elif t == "subsection":
             title_html = render_inline(t_fn(blk["title"]), state, True, id_suffix)
-            toc_list.append((2, f"{blk['num']}. {title_html}", f"{blk['id']}{id_suffix}"))
+            toc_title_html = re.sub(r"</?a\b[^>]*>", "", title_html)
+            toc_list.append((2, f"{blk['num']}. {toc_title_html}", f"{blk['id']}{id_suffix}"))
             out.append(f'<h3 id="{blk["id"]}{id_suffix}" class="subsec-heading"><span class="sec-num">{blk["num"]}.</span> {title_html}</h3>')
         elif t == "para":
             out.append(f'<p>{render_inline(t_fn(blk["text"]), state, True, id_suffix)}</p>')
