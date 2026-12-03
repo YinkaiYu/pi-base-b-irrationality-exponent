@@ -1,0 +1,158 @@
+\section{Closing the gap}\label{sec:param}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose a rational \(\lambda\) strictly between \(1/2\) and
+\(\nu/(\nu+1)\). Put \(\theta=1-\delta\), \(A=1-\lambda\delta\)
+for sufficiently small positive rational \(\delta\). Then
+\[
+ A^2<\theta<A<1,\qquad
+ (\nu+1)A-\nu\theta-1=(\nu-(\nu+1)\lambda)\delta>0.
+\]
+Choose \(0<\eta<1\) so small that, with \(x=A(1-\eta)\),
+\(g=\nu(x-\theta)-(1-x)>0\).
+This is the step at which the threshold \(\nu>1\) enters.
+The arithmetic lemma replaces the cost \(1-\bar\beta\) of the
+uncorrected minor in \cite{openai} by \(1-x\), up to explicit errors.
+
+Choose rationals \(A/\theta<C<1/A\) and
+\(A<B<\min(1/C,C\theta)\). Both intervals are nonempty.
+Set \(\varepsilon_0=\min(g/2,1/2)\).
+First choose \(F>2/\theta\) with \(\nu/F<\varepsilon_0/3\).
+For each candidate dimension \(m\) set
+\[
+ K=\lfloor C^m\rfloor,\qquad w_0=B^{-m},\qquad
+ v_0=2K\theta^m w_0.
+\]
+The volume hypotheses hold because \(C\theta<1\) and
+\(Kw_0\theta^m/v_0=1/2\).
+At fixed \(m\), by \eqref{eq:vol}, the limit of \(L_H\) and
+the limiting proportion of available low-weight labels are respectively
+\[
+ L=\frac{\eta^2(B/A)^m}{2(m+1)},\qquad
+ \lim_{H\to\infty}\frac{K(1+\lfloor H/w_0\rfloor)D_A(H)}M
+       =2(m+1)K A^m .
+\]
+As \(m\to\infty\), the former tends to infinity and the latter to zero,
+since \(B>A\) and \(CA<1\). Moreover \(K/w_0\le(CB)^m\to0\)
+and \(v_0\sim 2(C\theta/B)^m\), so \(m/v_0\to0\).
+
+For clarity, the full budget for Lemmas~\ref{lem:analytic}
+and~\ref{lem:tags} is bounded by
+\begin{align}
+ E_{\rm an}+\frac1{w_*}+\frac{\log D_H}{H}
+ &\le \frac{\nu}{F}
+  +\frac{\Lambda Fm+2\log2}{v_0}+\frac{100K}{w_0}\notag\\
+ &\quad+\Lambda\sum_i\frac1{w_i}
+  +\frac{1+\log4+\log(2K)+\nu+\log(200K)}{w_*},\label{eq:budget}
+\end{align}
+where \(\Lambda=4\log2\). Indeed the elementary lcm bound
+\(\log\lcm(1,\ldots,t)\le\Lambda t\)
+used in \cite[\S3]{openai}, together with \(T_i\le Fw_i/v_0+1\),
+gives the asserted contribution of \(D_H\).
+Now fix \(m\) so large that \(cL>2\), \(2(m+1)KA^m<\eta\),
+and the two terms involving \(v_0,w_0\) in \eqref{eq:budget}
+sum to less than \(\varepsilon_0/3\). Only now select the
+\(q_i=b^{n_i}\) successively. The assumed unboundedness permits
+both the interpolation thresholds and a bound \(\varepsilon_0/3\)
+for the entire second line of \eqref{eq:budget}.
+
+Take \(H\to\infty\) through degrees with full row rank.
+Lemma~\ref{lem:tags} applies eventually.
+The collision alternative in \eqref{eq:an} is incompatible with
+\eqref{eq:ar}: it would give \(cL_H\le 1-x+\varepsilon_0+o(1)\),
+where \(cL>2\). The other alternative would give
+\(\nu(x-\bar\beta)-(1-x)\le\varepsilon_0+o(1)\), while its
+left side is at least \(g\). These contradictions exclude arbitrarily
+large exceptional powers. Rounding \(b^n\pi\) to a nearest integer
+proves optimality.
+\end{proof}
+
+\section{Smooth denominators, convergents and digits}\label{sec:apps}
+\begin{theorem}\label{thm:smooth}
+Fix a finite set \(S\) of primes and \(\varepsilon>0\). For every
+sufficiently large positive integer \(q\) with no prime divisor outside
+\(S\), and every \(p\in\Z\), one has
+\(\lvert\pi-p/q\rvert>q^{-1-\varepsilon}\).
+\end{theorem}
+\begin{proof}
+The case \(S=\varnothing\) is vacuous. Write \(P=\prod_{s\in S}s\)
+and \(q=\prod s^{e_s}\), \(L=\sum e_s\). Take \(u=1+\varepsilon/2\),
+and choose \(\delta>0\) with \(u(1+\delta)<1+\varepsilon\).
+Fix an integer \(K\) so large that
+\(\log P/(K\log2)<\delta/2\).
+Put \(m=\lfloor L/K\rfloor+1\) and \(B=\prod s^{\lfloor e_s/m\rfloor+1}\).
+Then \(2\le B\le P^K\), \(q\mid B^m\), and
+\[
+ q\le B^m\le qP^m\le q^{1+\delta}
+\]
+for large \(q\), since \(L\le\log q/\log2\).
+There are only finitely many possible \(B\), and \(m\to\infty\)
+as \(q\to\infty\). Apply Theorem~\ref{thm:main} uniformly over this
+finite list to \(p/q=(pB^m/q)/B^m\).
+The resulting lower bound \((B^m)^{-u}\) exceeds \(q^{-1-\varepsilon}\).
+\end{proof}
+
+\begin{corollary}
+If \(p_k/q_k\) is the \(k\)-th simple continued-fraction convergent of
+\(\pi\), then the greatest prime factor of \(q_k\) tends to infinity.
+\end{corollary}
+\begin{proof}
+The convergents have \(q_k\to\infty\) and error \(<q_k^{-2}\).
+If their greatest prime factors were bounded on an infinite subsequence,
+apply Theorem~\ref{thm:smooth} to the primes up to that bound with
+\(\varepsilon=1/2\).
+\end{proof}
+This concerns the denominator of each convergent individually, a question
+also raised in \cite[\S4]{gregory}.
+
+\begin{corollary}
+In the first \(N\) binary digits after the point of \(\pi\), the counts
+of zeros and of ones, divided by \(\log N\), both tend to infinity.
+\end{corollary}
+\begin{proof}
+Let \(n_j\) be the positions of the ones, in increasing order.
+Irrationality ensures infinitely many digits of either kind. Truncation
+at \(n_j\) has denominator \(2^{n_j}\) and error at most
+\(2^{1-n_{j+1}}\). For any \(\delta>0\), the theorem gives
+\(n_{j+1}<(1+\delta)n_j+1\) eventually. Hence
+\(\limsup_j (\log n_j)/j\le\log(1+2\delta)\). Letting \(\delta\)
+decrease to zero gives \(\log n_j=o(j)\).
+For \(n_j\le N<n_{j+1}\) this yields \(j/\log N\to\infty\).
+For the zeros use the complemented fractional part \(1-\{\pi\}\);
+its power-denominator bound follows by subtracting from the integer
+\(\lfloor\pi\rfloor+1\). This counting argument follows the approach of
+\cite[\S1]{rivoal}.
+\end{proof}
+
+\paragraph{Formal verification and provenance.}
+The companion repository contains the full specialized project source.
+The five declarations in \texttt{lean/Main.lean} assert the exact
+exponent, the power-denominator bound, the finite-generator and
+prime-support formulations of Theorem~\ref{thm:smooth}, and the large-prime
+conclusion for all approximants of error at most \(q^{-2}\).
+The application to convergents and the digit argument are given above.
+The geometry is adapted from the Apache-licensed
+formalization accompanying \cite{openai}. The arithmetic changes are
+concentrated in the cleared-row expansion, the distinct-label count,
+and the final comparison. The repository records source revisions,
+the verification command, and kernel axiom reports.
+OpenAI Codex was used to develop the argument, write and check Lean
+code, and draft this manuscript.
+The paper, formal sources and verification command are available at
+\url{https://github.com/YinkaiYu/pi-base-b-irrationality-exponent}.
+
+\begin{thebibliography}{9}
+\bibitem{gregory} G. Allez, \emph{La conjecture de Allez Gregory:
+synthèse des travaux de PI}, public research note, November 2026,
+\S\S4, 6.3.
+\href{https://fr.linkedin.com/pulse/la-conjecture-de-allez-gregory-synth%C3%A8se-des-travaux-pi-gregory-allez-pb6ye}{Author's online text}.
+\bibitem{openai} OpenAI, \emph{The irrationality exponent of \(\pi\) is 2},
+preprint, September 24, 2026, especially Sections 2--4.
+\href{https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-irrationality-exponent-of-pi-is-2-September-24-2026}{Paper and source}.
+\bibitem{ridout} D. Ridout, The \(p\)-adic generalization of the
+Thue--Siegel--Roth theorem, \emph{Mathematika} \textbf{5} (1958), 40--48.
+\href{https://doi.org/10.1112/S0025579300001339}{doi:10.1112/S0025579300001339}.
+\bibitem{rivoal} T. Rivoal, On the bits counting function of real numbers,
+\emph{J. Aust. Math. Soc.} \textbf{85} (2008), 95--111.
+\href{https://doi.org/10.1017/S1446788708000591}{doi:10.1017/S1446788708000591}.
+\end{thebibliography}
+\end{document}

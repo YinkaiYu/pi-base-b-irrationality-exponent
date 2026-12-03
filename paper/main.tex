@@ -1,0 +1,235 @@
+% !TEX program = pdflatex
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=1.08in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\N}{\mathbb N}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\wt}[1]{w\!\cdot\! #1}
+\DeclareMathOperator{\lcm}{lcm}
+\title{The base-\(b\) irrationality exponent of \(\pi\) is one}
+\author{Yin-Kai Yu}
+\date{December 3, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For every fixed integer \(b\ge2\) and every \(\varepsilon>0\), we prove
+\(\lvert\pi-p/b^n\rvert>b^{-(1+\varepsilon)n}\) for all sufficiently large
+\(n\) and every integer \(p\). The exponent is optimal. The same bound
+\(q^{-1-\varepsilon}\) holds when all prime factors of \(q\) belong to a
+fixed finite set. In particular, the greatest prime factor of the denominator
+of the \(k\)-th continued-fraction convergent to \(\pi\) tends to infinity.
+We use OpenAI's separated-weight interpolation theorem for the logarithmic
+curve. In a cleared interpolation minor, multilinearity forces distinct row
+labels. Counting the labels of low weight gives a common power of \(b\)
+dividing the determinant and improves its arithmetic lower bound.
+A Lean~4 formalization accompanies the proof.
+\end{abstract}
+
+\section{The problem and its context}
+Write \(\|y\|=\min_{p\in\Z}|y-p|\). Following the normalization of
+Rivoal \cite[\S7]{rivoal}, for an irrational real \(x\) put
+\[
+ \mu_b(x)=\sup\{\nu\in\R:\ |x-p/b^n|\le b^{-n\nu}
+       \text{ for some }p\in\Z\text{ for infinitely many }n\in\N\}.
+\]
+The denominators are prescribed before reduction. Nearest-integer rounding
+gives \(\mu_b(x)\ge1\). Equivalently
+\(\mu_b(x)=1+\limsup_{n\to\infty}(-\log\|b^nx\|)/(n\log b)\).
+Thus in the orbit convention that measures the exponent of
+\(\|b^nx\|\), the value corresponding to our title is zero.
+
+\begin{theorem}\label{thm:main}
+For every integer \(b\ge2\), \(\mu_b(\pi)=1\).
+More precisely, for every \(\nu>1\) there exists \(n_0(b,\nu)\)
+such that for all \(n\ge n_0\) and all \(p\in\Z\),
+\(\lvert\pi-p/b^n\rvert>b^{-n\nu}\).
+\end{theorem}
+
+Digit truncation produces rationals with precisely these denominators.
+An exponentially small value of \(\|b^n x\|\) corresponds to a long
+block of zeros or maximal digits just after the \(n\)-th digit.
+This ties the approximation question to the spacing of nonzero digits.
+Rivoal explicitly discusses the restricted exponent of \(\pi\) and its
+relation to binary digit counts \cite[\S\S1,7]{rivoal}.
+For algebraic irrational \(x\), Ridout's theorem gives the analogous
+exponent one \cite{ridout}. Its algebraicity hypothesis excludes \(\pi\).
+The theorem of OpenAI \cite{openai} establishes that the ordinary
+irrationality exponent of \(\pi\) is two. Applied to the subsequence
+\(q=b^n\), that theorem gives an upper bound of two. Obtaining one
+requires an additional arithmetic estimate.
+
+A closely related attempt was described by Allez \cite[\S6.3]{gregory},
+who observed extra divisibility in small interpolation determinants for
+power denominators and identified the competing truncation loss.
+Here the gain comes from a count over \emph{all} row choices in a
+nonzero determinant expansion. The geometric interpolation theorem and
+the analytic collision argument come from \cite[\S\S2--3]{openai}.
+Section~\ref{sec:arith} proves the additional divisibility; Section~\ref{sec:param}
+compares its gain with all losses. Section~\ref{sec:apps} passes to smooth
+denominators and gives consequences for convergents and digits.
+
+\section{The minor and the analytic input}\label{sec:input}
+Fix \(\nu>1\). Suppose that there are arbitrarily large \(q=b^n\)
+with \(|\pi-p/q|\le q^{-\nu}\).
+We describe the determinant estimates for fixed parameters before
+choosing their values. Let \(m,K\ge1\) be integers and let \(w_0,v_0>0\),
+\(0<\theta<1\) be rational, with
+\[
+ K\theta^m<1,\qquad K w_0\theta^m/v_0<1.
+\]
+Fix \(F>2/\theta\). Choose \(m\) approximations \(p_i/q_i\),
+\(q_i=b^{n_i}\), from the assumed unbounded family. Their weights
+\(w_i=\lceil\log q_i\rceil\) are chosen successively large:
+the lower threshold at each step may depend on the earlier weights.
+Write \(w_*=\min_{1\le i\le m}w_i\) and \(\wt{\alpha}=\sum_i w_i\alpha_i\).
+Put \(T_i=\lceil Fw_i/v_0\rceil\),
+\(G_i(t)=\sum_{1\le d<T_i}(-1)^{d+1}t^d/d\) and
+\(c_{ji}=2\ii j p_i/q_i\). All logarithms without a subscript are natural.
+
+For a large degree \(H\), the columns are the monomials
+\(Y^hX^\alpha\) with \(w_0h+\wt{\alpha}\le H\); the rows
+\(\rho=(j,s,\beta)\) satisfy \(0\le j<K\) and
+\(v_0s+\wt{\beta}/\theta<H\). Indices of monomials and Taylor
+coefficients are nonnegative integers. The matrix entry is
+\[
+ [t^s u^\beta](1+t)^h\prod_i(c_{ji}+u_i+G_i(t))^{\alpha_i}.
+\]
+By the separated-weight interpolation theorem of \cite[\S2]{openai},
+for arbitrarily large \(H\) this matrix has full row rank.
+Indeed, the original theorem uses \(\log(1+t)\) in each coordinate.
+Replacing it with \(G_i(t)\) translates \(u_i\) by a series of
+weight at least \(v_0T_i>w_i/\theta\). This substitution and its inverse
+preserve the weight filtration and induce inverse automorphisms on the
+truncated jets. The centers are pairwise distinct across \(j\) in
+each coordinate because \(p_i\ne0\), as holds for large \(q_i\).
+
+Take a nonzero full-row minor and denote its determinant by \(\Delta\).
+Let \(M\) be its size. For \(0<A<1\) set
+\(D_A(H)=\#\{a\in\N^m:\wt a\le AH\}\).
+The simplex volume estimates (with all data fixed as \(H\to\infty\)) are
+\begin{equation}\label{eq:vol}
+ M\sim \frac{K\theta^m H^{m+1}}{(m+1)!\,v_0\prod_i w_i},
+ \qquad D_A(H)\sim\frac{(AH)^m}{m!\prod_i w_i}.
+\end{equation}
+They follow by scaling the defining lattice inequalities by \(H^{-1}\)
+and taking Riemann sums; the boundaries have volume zero.
+
+\begin{lemma}[Analytic estimate from the logarithmic curve]\label{lem:analytic}
+Let \(0<\eta<1\), \(x=A(1-\eta)\),
+\(\bar\beta=\sum_\rho\wt{\beta_\rho}/(MH)\le\theta\),
+\(L_H=\eta^2 M/(H D_A(H))\), and \(c=(\log2)/4\). Then
+\begin{align}
+ \frac{\log|\Delta|}{MH}
+ &\le E_{\rm an}+o(1)+\max\{-cL_H,-\nu(x-\bar\beta)\},\label{eq:an}\\
+ E_{\rm an}
+ &=\frac{\nu}{F}+\frac{2\log2}{v_0}
+   +\frac{100K}{w_0}
+   +\frac{\log4+\log(2K)+\nu+\log(200K)}{w_*}.\nonumber
+\end{align}
+The error tends to zero uniformly in the column selection.
+\end{lemma}
+
+\begin{proof}
+We detail how the estimates of \cite[\S3, exact row translation and
+collision estimate]{openai} apply below exponent two. For a selected
+monomial \(P\) use the entire functions
+\(f_{a,P}(z)=[u^a]P(e^z,z+u_1,\ldots,z+u_m)\), with
+\(\omega=2\pi\ii\). Translate each row to coefficient tests of
+\(f_{a,P}(j\omega+\log(1+t))\).
+The translation identity is the binomial expansion in the small
+quantities \(j(2\ii p_i/q_i-\omega)\) and \(G_i-\log(1+t)\).
+The former have norm at most \(2Kq_i^{-\nu}\). Each use of the latter
+consumes \(T_i\) units of Taylor order, so the total weight lost this
+way is at most \(v_0s/F<H/F\).
+The exact row-translation lemma then gives at most
+\((\lfloor H\rfloor+1)^{2m}(\lfloor H/v_0\rfloor+1)\) choices per row.
+Their scalar factors, for \(a\ge\beta\), have modulus at most
+\[
+ \exp\{-\nu\wt{(a-\beta)}+
+ H(\nu/F+\log(2)/v_0+(\log4+\log(2K)+\nu)/w_*)\}.
+\]
+Here the approximation rate enters only through the displayed
+small quantities and the nonnegativity of \(\nu\).
+
+For each choice let \(n_a\) count rows assigned to index \(a\).
+On \(|z|=100K\) the monomials giving \(f_{a,P}\) have modulus at most
+\(\exp\{H(100K/w_0+\log(200K)/w_*)\}\).
+Taylor expansion there gives geometric decay \(2^{-d}\) in degree \(d\)
+at the tests, since \(|j\omega+\log(1+t)|<50K\) on \(|t|=1/2\).
+Within a fixed \(a\) repeated degrees give identical coefficient rows.
+Thus the sum of degrees is at least \(\sum_a\binom{n_a}{2}\).
+Using half the geometric decay for this inequality and summing the
+other half yields the term \(-c\sum_a n_a^2\) in the log bound.
+The Taylor tests cost at most \(MH\log(2)/v_0\);
+the factorial and the number of choices contribute \(o(MH)\).
+
+If at least \(\eta M\) indices have \(\wt a\le AH\), Cauchy--Schwarz
+gives \(\sum n_a^2\ge(\eta M)^2/D_A(H)\).
+Otherwise \(\sum_\rho\wt{a_\rho}\ge MHx\).
+In the first case discard the nonpositive scalar exponent, and in the
+second discard the collision saving. This proves \eqref{eq:an}.
+\end{proof}
+
+\section{The common power in the arithmetic minor}\label{sec:arith}
+Set \(z(a)=\sum_i n_i a_i\) and
+\(D_H=\prod_i\lcm(1,\ldots,T_i-1)^{\lfloor H/w_i\rfloor}\),
+with the empty lcm equal to one. Multiply the column indexed by
+\((h,\alpha)\) by \(b^{z(\alpha)}\), and the row indexed by
+\((j,s,\beta)\) by \(D_H b^{-z(\beta)}\). Denote the resulting matrix
+by \(B_H\).
+
+\begin{lemma}\label{lem:tags}
+If \(K(1+\lfloor H/w_0\rfloor)D_A(H)\le\eta M\), then
+\begin{equation}\label{eq:ar}
+ \frac{\log|\Delta|}{MH}\ge
+ -1+(1-\eta)A-\frac1{w_*}-\frac{\log D_H}{H}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use multi-index binomial notation and let a binomial coefficient be
+zero outside its range. For a label \((j,a,\ell)\) define a Gaussian
+integer row vector by its entry in each selected column:
+\[
+ V_{j,a,\ell}(h,\alpha)=
+ \binom h\ell\binom{\alpha}{a}\prod_i(2\ii j p_i)^{\alpha_i-a_i}
+ \quad (a\le\alpha),
+\]
+and set it to zero otherwise. The cleared row is the sum of these
+vectors for \(a\ge\beta,\ \wt a\le H,\ 0\le\ell\le\min(s,\lfloor H/w_0\rfloor)\)
+with respective coefficients
+\[
+ b^{z(a)-z(\beta)}D_H\binom a\beta
+ [t^{s-\ell}]\prod_i G_i(t)^{a_i-\beta_i}.
+\]
+This follows by expanding \((1+t)^h\) and each binomial and using
+\(\binom{\alpha}{\beta}\binom{\alpha-\beta}{a-\beta}
+=\binom{\alpha}{a}\binom{a}{\beta}\).
+For every \(i\), \(a_i\le H/w_i\); consequently \(D_H\) clears the
+Taylor denominators in this coefficient. The residual factor after
+division by the displayed power of \(b\) is an integer.
+
+Expand \(\det B_H\) by row multilinearity. A term with any repeated
+label has two identical vector rows and vanishes. There are at most
+\(K(1+\lfloor H/w_0\rfloor)D_A(H)\) labels with \(\wt a\le AH\).
+Every nonzero term therefore satisfies
+\(\sum_\rho\wt{a_\rho}\ge MH(1-\eta)A\).
+Let \(E\) be the least \(\sum_\rho(z(a_\rho)-z(\beta_\rho))\)
+over nonzero terms. Then \(\det B_H\in b^E\Z[\ii]\setminus\{0\}\),
+so \(|\det B_H|\ge b^E\). This step works for composite \(b\)
+because every term contains a power of the \emph{same} integer.
+Undoing row and column scaling cancels the row contributions
+\(z(\beta_\rho)\) exactly. Each column costs
+\(z(\alpha)\log b\le\wt{\alpha}\le H\); each label contributes
+\(z(a)\log b\ge\wt a-H/w_*\) by rounding the logarithms. Summation
+gives \eqref{eq:ar}.
+\end{proof}
+\input{conclusion}

@@ -1,0 +1,5 @@
+'PiPower.base_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PiPower.power_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PiPower.smooth_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PiPower.prime_support_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PiPower.large_prime_of_good_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]

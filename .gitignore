@@ -1,0 +1,10 @@
+/.build/
+/.deps/
+/.lake/
+__pycache__/
+*.olean
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
