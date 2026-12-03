@@ -12,6 +12,8 @@ Rounding $b^n\pi$ gives the reverse bound on the exponent, so its value is exact
 
 The same estimate $|\pi-p/q|>q^{-1-\varepsilon}$ holds for denominators supported on any fixed finite set of primes. Consequently, the largest prime factor of the denominator of the $k$-th continued-fraction convergent to π tends to infinity. The proof adapts the separated-weight interpolation of [OpenAI](https://github.com/openai/math/tree/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-irrationality-exponent-of-pi-is-2-September-24-2026). The new arithmetic step counts distinct labels in a Gaussian-integer determinant expansion.
 
+Project contributors can start with the [project guide](docs/README.md) and [research handoff](docs/handoff.md).
+
 ## Read the formal proof
 
 | Mathematical step | Source |
