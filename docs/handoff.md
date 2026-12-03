@@ -17,7 +17,7 @@ As of 4 December 2026, arXiv lists the submission under Number Theory (math.NT),
 
 > 19 pages. Lean formalization and verification instructions: https://github.com/YinkaiYu/pi-base-b-irrationality-exponent
 
-Hexagon has received the manuscript for moderation under work identifier `hexagon:2612.00356`. When either platform announces the paper, replace its status in the [documentation index](README.md) with the public article link and add that link to the [repository README](../README.md).
+Hexagon published [hexagon:2612.00356v3](https://hexagonmath.org/2612.00356v3). When arXiv announces the paper, replace its submission status in the [documentation index](README.md) with the public article link and add that link to the [repository README](../README.md).
 
 ## Next actions for maintainers
 

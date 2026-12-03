@@ -8,6 +8,7 @@ Institute of Physics, Chinese Academy of Sciences · [`yuyinkai@iphy.ac.cn`](mai
 [![Online Reader](https://img.shields.io/badge/Reader-HTML-blue)](https://www.yykspace.com/pi-base-b-irrationality-exponent/)
 [![PDF](https://img.shields.io/badge/Paper-PDF-b31b1b)](paper/main.pdf)
 [![Zenodo DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24798489-blue)](https://doi.org/10.5281/zenodo.24798489)
+[![Hexagon 2612.00356v3](https://img.shields.io/badge/Hexagon-2612.00356v3-blue)](https://hexagonmath.org/2612.00356v3)
 [![alphaXiv AI Track](https://img.shields.io/badge/alphaXiv-AI_Track-b31b1b)](https://www.alphaxiv.org/abs/2612.pi-base-b-irrationality-exponent)
 [![Paper CI](https://github.com/YinkaiYu/pi-base-b-irrationality-exponent/actions/workflows/paper.yml/badge.svg)](https://github.com/YinkaiYu/pi-base-b-irrationality-exponent/actions/workflows/paper.yml)
 [![Pages](https://github.com/YinkaiYu/pi-base-b-irrationality-exponent/actions/workflows/pages.yml/badge.svg)](https://github.com/YinkaiYu/pi-base-b-irrationality-exponent/actions/workflows/pages.yml)
@@ -24,6 +25,7 @@ Institute of Physics, Chinese Academy of Sciences · [`yuyinkai@iphy.ac.cn`](mai
 | --- | --- | --- |
 | **Online HTML Reader** | Bilingual (EN / 中文) KaTeX reader with sticky table of contents, light/dark theme toggle, and one-click BibTeX copy (deployed via GitHub Pages) | [`www.yykspace.com/...`](https://www.yykspace.com/pi-base-b-irrationality-exponent/) |
 | **Zenodo archive** | Manuscript and Lean source for version 1.2.1 | [Version DOI](https://doi.org/10.5281/zenodo.24798489) |
+| **Hexagon** | Preprint, version 3 | [hexagon:2612.00356v3](https://hexagonmath.org/2612.00356v3) |
 | **alphaXiv** | Preprint and discussion on the AI Track | [Paper page](https://www.alphaxiv.org/abs/2612.pi-base-b-irrationality-exponent) |
 | **Compiled PDF** | Publication-grade Palatino (`article` + `mathpazo`) manuscript | [`paper/main.pdf`](paper/main.pdf) |
 | **Synchronized Markdown** | GitHub-native MathJax edition kept in exact numbering lockstep with the PDF | [`paper/main.md`](paper/main.md) |
