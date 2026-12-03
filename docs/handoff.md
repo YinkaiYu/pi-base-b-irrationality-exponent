@@ -7,6 +7,10 @@
 - **GitHub infrastructure:** GitHub Actions CI ([.github/workflows/paper.yml](../.github/workflows/paper.yml)), GitHub Pages deployment ([.github/workflows/pages.yml](../.github/workflows/pages.yml)), issue/PR templates, [CITATION.cff](../CITATION.cff), [CONTRIBUTING.md](../CONTRIBUTING.md), [CHANGELOG.md](../CHANGELOG.md), and updated documentation are in place.
 - **Lean 4.36.0 verification:** See [the paper-to-Lean coverage table](verification.md#paper-to-lean-coverage) for the correspondence with the manuscript and [the audit manifest](../verification/paper-theorems.json) for the declarations checked by the build.
 
+## Release metadata
+
+Each Zenodo version has its own DOI. When a new archive is public, match its release tag to the version and DOI in [CITATION.cff](../CITATION.cff). Update the badge and BibTeX entry in the [repository README](../README.md) and the archive link in the [documentation index](README.md). Link to public article pages once they are available.
+
 ## Next actions for maintainers
 
 1. **Before publishing on GitHub Pages:** Ensure GitHub Repository Settings -> Pages -> Source is set to **GitHub Actions** so [.github/workflows/pages.yml](../.github/workflows/pages.yml) publishes [paper/main.html](../paper/main.html) as the root `index.html` alongside downloadable `main.pdf`, `refs.bib`, and SVG figures.

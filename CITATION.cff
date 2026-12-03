@@ -8,6 +8,7 @@ authors:
     affiliation: "Institute of Physics, Chinese Academy of Sciences"
     email: "yuyinkai@iphy.ac.cn"
 version: 1.2.1
+doi: "10.5281/zenodo.24798489"
 date-released: 2026-12-04
 license: Apache-2.0
 repository-code: "https://github.com/YinkaiYu/pi-base-b-irrationality-exponent"
