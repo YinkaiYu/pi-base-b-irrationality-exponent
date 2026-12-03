@@ -2,7 +2,7 @@
 
 All notable updates to the manuscript, synchronized readers, repository infrastructure, and verification records are documented in this file.
 
-## [1.0.0] - 2026-12-04
+## [1.1.0] - 2026-12-04
 
 ### Manuscript & Typography
 
@@ -14,7 +14,7 @@ All notable updates to the manuscript, synchronized readers, repository infrastr
 
 ### Synchronized Readers & GitHub Infrastructure
 
-- Added [scripts/export_paper.py](scripts/export_paper.py) to generate and check synchronization of [paper/figures/parameter-wedge.svg](paper/figures/parameter-wedge.svg), [paper/main.md](paper/main.md), and [paper/main.html](paper/main.html).
+- Added [scripts/export_paper.py](scripts/export_paper.py) and [scripts/paper_zh.py](scripts/paper_zh.py) to generate and check synchronization of [paper/figures/parameter-wedge.svg](paper/figures/parameter-wedge.svg), [paper/main.md](paper/main.md), and the bilingual (`EN` / `中文`) [paper/main.html](paper/main.html) reader.
 - Configured GitHub Actions workflows in [.github/workflows/paper.yml](.github/workflows/paper.yml) (LaTeX compilation, zero-warning log gate, and export sync check) and [.github/workflows/pages.yml](.github/workflows/pages.yml) (GitHub Pages deployment of the HTML reader and downloadable PDF/BibTeX).
 - Added [CITATION.cff](CITATION.cff), [CONTRIBUTING.md](CONTRIBUTING.md), issue templates, pull request template, and updated repository documentation across [README.md](README.md), [AGENTS.md](AGENTS.md), and [docs/](docs/README.md).
 
