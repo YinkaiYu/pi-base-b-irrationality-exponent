@@ -2,9 +2,6 @@
 import OAI.NumberTheory.PiExponent.Ampleness.WeightedAffineFrame
 import OAI.NumberTheory.PiExponent.Jets.AffineJetCoefficientInterface
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
@@ -35,7 +32,7 @@ theorem monomialFrame_exists {R ι σ : Type} [CommRing R]
     (WeightedCompactification.lineBundle (R := R) a)
     (WeightedAffineFrame.affineFrame_nonempty (R := R) a z hz coordinate hcoordinate)
 
-theorem actualFrame_exists {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D) :
+theorem actualFrame_exists  (d : OAI.PiExponent.InterpolationDatum) :
     Nonempty (AffineJetCoefficientInterface.Frame (affineChart d) (hyperplane d)) := by
   exact monomialFrame_exists (R := ℂ)
     (exponents d) (constantIndex d)

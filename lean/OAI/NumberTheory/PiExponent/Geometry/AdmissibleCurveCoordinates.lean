@@ -2,9 +2,6 @@
 import OAI.NumberTheory.PiExponent.Geometry.AdmissibleCurveImage
 import OAI.NumberTheory.PiExponent.Geometry.CurveImageAffineChart
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
@@ -12,7 +9,7 @@ namespace PiExponent.AdmissibleCurveCoordinates
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 open AdmissibleBlowupGeometry
 open CurveImageAffineCoordinates
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 variable (C : NumericalAmpleness.IntegralCurve (blowup d))
 variable (hn : ¬ ∃ x : compactification d, Set.range (C.embedding ≫ projection d) ⊆ {x})
 

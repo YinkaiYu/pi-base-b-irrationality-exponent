@@ -1,6 +1,8 @@
 """Rebuild the proof from source using a pinned Mathlib checkout (Linux/WSL)."""
 import argparse
 import concurrent.futures
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -29,6 +31,7 @@ paths = subprocess.check_output(["lake", "env", "printenv", "LEAN_PATH"], cwd=ma
 env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(out)] +
            [str((mathlib / p).resolve()) for p in paths.strip().split(os.pathsep) if p]))
 modules = {}
+source_hashes = {}
 def visit(name):
     if name in modules:
         return
@@ -41,6 +44,8 @@ def visit(name):
 visit("Main")
 def compile_module(name):
     rel = Path(*name.split(".")).with_suffix(".lean")
+    file = source / rel
+    source_hashes[file] = hashlib.sha256(file.read_bytes()).digest()
     obj = (out / rel).with_suffix(".olean")
     obj.parent.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(["lean", "+" + TOOLCHAIN, "-j1", "-M", "11200", "-o", str(obj), str(rel)],
@@ -69,14 +74,16 @@ with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
                 done.add(name)
         if len(done) % 50 == 0:
             print(f"{len(done)}/{len(modules)}", flush=True)
-names = ["PiPower.base_exponent", "PiPower.power_bound", "PiPower.smooth_bound",
-         "PiPower.prime_support_bound", "PiPower.large_prime_of_good_approximation"]
+if any(hashlib.sha256(path.read_bytes()).digest() != digest for path, digest in source_hashes.items()):
+    raise SystemExit("Proof sources changed during the build; rerun on the final source tree")
+coverage = json.loads((ROOT / "verification" / "paper-theorems.json").read_text())
+names = [name for group in coverage.values() for name in group]
 audit = out / "Audit.lean"
 audit.write_text("import Main\n" + "".join("#print axioms " + n + "\n" for n in names))
 report = subprocess.check_output(["lean", "+" + TOOLCHAIN, audit.name], cwd=out, env=env, text=True)
 rows = re.findall(r"'([\w.]+)' depends on axioms: \[([^\]]+)\]", report)
 expected = {"propext", "Classical.choice", "Quot.sound"}
-if [n for n, _ in rows] != names or any({a.strip() for a in ax.split(",")} != expected for _, ax in rows):
+if [n for n, _ in rows] != names or any({a.strip() for a in ax.split(",")} - expected for _, ax in rows):
     raise RuntimeError(report)
 (out / "axioms.txt").write_text(report)
 print(report, end="")

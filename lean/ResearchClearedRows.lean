@@ -1,4 +1,5 @@
 import OAI.NumberTheory.PiExponent.Approximation.MatrixArithmetic
+import ResearchTaylorDenominator
 
 open scoped BigOperators
 open OAI.PiExponent
@@ -118,25 +119,18 @@ theorem entry_expansion {m : ℕ} (r q : Fin m → ℂ)
   rw [Polynomial.coeff_C_mul, Polynomial.coeff_one_add_X_pow]
   ring
 
-/-- The row scalars left after extracting powers of the common base are Gaussian integers. -/
+/-- Ordinary integer coefficients remain after extracting the common-base powers. -/
 theorem row_scalar_integral {m : ℕ} (T e β : Fin m → ℕ) (a : Fin m →₀ ℕ)
     (hdeg : ∀ i, a i - β i ≤ e i) (k : ℕ) :
-    (∏ i, (Nat.lcmUpto (T i) : ℂ) ^ e i) *
+    (∏ i, (Nat.lcmUpto (T i - 1) : ℂ) ^ e i) *
       (∏ i, ((a i).choose (β i) : ℂ)) *
-      (∏ i, truncatedLog (T i) ^ (a i - β i)).coeff k ∈ GaussianInt.toComplex.range := by
-  classical
-  have hh := Arithmetic.shifted_truncation_product_coeff_gaussian Finset.univ
-    T (fun _ => 1) e (fun i => a i - β i) (fun _ => 0) 1 (fun i _ => hdeg i) k
-  have hh' : (∏ i, (Nat.lcmUpto (T i) : ℂ) ^ e i) *
-      (∏ i, truncatedLog (T i) ^ (a i - β i)).coeff k ∈ GaussianInt.toComplex.range := by
-    simpa [truncatedLog] using hh
-  have hc : (∏ i, ((a i).choose (β i) : ℂ)) ∈ GaussianInt.toComplex.range := by
-    apply GaussianInt.toComplex.range.prod_mem
-    intro i _
-    exact ⟨((a i).choose (β i) : GaussianInt), by simp⟩
-  convert GaussianInt.toComplex.range.mul_mem hh' hc using 1
+      (∏ i, truncatedLog (T i) ^ (a i - β i)).coeff k ∈ (Int.castRingHom ℂ).range := by
+  have h := TaylorDenominator.product_coeff_integral T e (fun i => a i - β i) hdeg k
+  have hc : (∏ i, ((a i).choose (β i) : ℂ)) ∈ (Int.castRingHom ℂ).range := by
+    exact ⟨(∏ i, ((a i).choose (β i) : ℤ)), by simp⟩
+  convert (Int.castRingHom ℂ).range.mul_mem h hc using 1
+  unfold truncatedLog
   ring
-
 
 /-- Sum over one fixed horizontal label set shared by every determinant row.
 The second coordinate of the antidiagonal is recovered from the first. -/
@@ -205,18 +199,23 @@ noncomputable def vectorCoordinate {m : ℕ} (p : Fin m → ℤ)
 noncomputable def clearedScalar {m : ℕ} (T e β : Fin m → ℕ) (s : ℕ)
     (a : Fin m →₀ ℕ) (l : ℕ) : ℂ :=
   if l ≤ s then
-    (∏ i, (Nat.lcmUpto (T i) : ℂ) ^ e i) * (∏ i, ((a i).choose (β i) : ℂ)) *
+    (∏ i, (Nat.lcmUpto (T i - 1) : ℂ) ^ e i) * (∏ i, ((a i).choose (β i) : ℂ)) *
       (∏ i, truncatedLog (T i) ^ (a i - β i)).coeff (s - l)
   else 0
+
+theorem clearedScalar_integer {m : ℕ} (T e β : Fin m → ℕ) (s : ℕ)
+    (a : Fin m →₀ ℕ) (l : ℕ) (hdeg : ∀ i, a i - β i ≤ e i) :
+    clearedScalar T e β s a l ∈ (Int.castRingHom ℂ).range := by
+  unfold clearedScalar
+  split
+  · exact row_scalar_integral _ _ _ _ hdeg _
+  · exact (Int.castRingHom ℂ).range.zero_mem
 
 theorem clearedScalar_integral {m : ℕ} (T e β : Fin m → ℕ) (s : ℕ)
     (a : Fin m →₀ ℕ) (l : ℕ) (hdeg : ∀ i, a i - β i ≤ e i) :
     clearedScalar T e β s a l ∈ GaussianInt.toComplex.range := by
-  classical
-  unfold clearedScalar
-  split
-  · exact row_scalar_integral _ _ _ _ hdeg _
-  · exact GaussianInt.toComplex.range.zero_mem
+  obtain ⟨z, hz⟩ := clearedScalar_integer T e β s a l hdeg
+  exact ⟨(z : GaussianInt), by simpa using hz⟩
 
 theorem vectorCoordinate_integral {m : ℕ} (p : Fin m → ℤ)
     (j : ℕ) (a : Fin m →₀ ℕ) (l h : ℕ) (α : Fin m → ℕ) :
@@ -238,7 +237,7 @@ theorem cleared_entry_expansion {m : ℕ} (b : ℕ) (hb : b ≠ 0) (n : Fin m �
     (p : Fin m → ℤ) (T e β α : Fin m → ℕ) (j s h L : ℕ) (hh : h ≤ L)
     (S : Finset (Fin m →₀ ℕ))
     (hS : ∀ a : Fin m →₀ ℕ, (∀ i, a i ≤ α i) → a ∈ S) :
-    (∏ i, (Nat.lcmUpto (T i) : ℂ) ^ e i) *
+    (∏ i, (Nat.lcmUpto (T i - 1) : ℂ) ^ e i) *
       ((∏ i, ((b : ℂ) ^ n i) ^ α i) / (∏ i, ((b : ℂ) ^ n i) ^ β i)) *
       entry (fun i => 2 * Complex.I * (p i : ℂ) / ((b : ℂ) ^ n i))
         (fun i => truncatedLog (T i)) j s β h α =
@@ -332,7 +331,7 @@ theorem selectedMinor_expansion {m K : ℕ} {w0 v0 θ F H : ℝ}
     (hqn : ∀ i, q i = b ^ n i) (hq : ∀ i, 2 ≤ q i) (hw0 : 0 < w0)
     (selection : Row K v0 θ (logWeights q) H → Column w0 (logWeights q) H)
     (ρ σ : Row K v0 θ (logWeights q) H) :
-    (denominator q (truncationOrders q F v0) H : ℂ) *
+    (denominator q (fun i => truncationOrders q F v0 i - 1) H : ℂ) *
       (rowScale q (fun i => ρ.2.1 i.succ) : ℂ) *
         ((columnScale q (fun i => (selection σ).1 i.succ) : ℂ) *
           selectedMinor K w0 v0 θ F H p q selection ρ σ) =

@@ -3,9 +3,6 @@ import OAI.NumberTheory.PiExponent.Approximation.WeightedPullbackDegree
 import OAI.NumberTheory.PiExponent.Geometry.ProjectiveCoefficientBound
 import OAI.NumberTheory.PiExponent.Polynomials.WeightedHomogeneousSubstitution
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
@@ -34,7 +31,7 @@ theorem eventual_supportBound (a : σ → ι →₀ ℕ) (z : σ) (hz : a z = 0)
   exact WeightedPullbackDegree.pullback_supportBound (K := K) (ι := ι) (σ := σ)
     a z hz coordinate hcoordinate ρ B ha n e t p (hp z)
 
-theorem eventual_admissible_supportBound {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D) :
+theorem eventual_admissible_supportBound (d : OAI.PiExponent.InterpolationDatum) :
     EventualBound (AdmissibleBlowupGeometry.affineChart d) (AdmissibleBlowupGeometry.hyperplane d)
       (fun i => (d.curveDegreeWeights i : ℝ)) (AdmissibleBlowupGeometry.scale d).radius := by
   unfold AdmissibleBlowupGeometry.affineChart AdmissibleBlowupGeometry.hyperplane

@@ -19,7 +19,7 @@ attribute [local irreducible] WeightedCompactification.lineBundle
   WeightedCompactification.affineChartMap
   AffineJetCoefficientInterface.Frame AffineJetCoefficientInterface.Sections
   AffineJetCoefficientInterface.coefficient
-variable {ν : ℝ} (d : FixedData restrictedBase ν)
+variable (d : InterpolationDatum)
 
 theorem eventual_packets_of_eventual_jetRestriction
     (hjet : ∀ᶠ n : ℕ in atTop, Function.Surjective
@@ -33,19 +33,24 @@ theorem eventual_packets_of_eventual_jetRestriction
     exact hN n hnN e s
   · exact formalPackets_surjective_of_jetRestriction d n e hn
 
+theorem eventual_packets :
+    ∀ᶠ n : ℕ in atTop, Function.Surjective (packetMap d n) :=
+  eventual_packets_of_eventual_jetRestriction d
+    (AdmissibleJetSurjectivity.eventually_jetRestriction_surjective d)
+
 theorem globalInterpolation_of_eventual_jetRestriction
     (hjet : ∀ ν : ℝ, 1 < ν → ∀ d : FixedData restrictedBase ν,
       ∀ᶠ n : ℕ in atTop, Function.Surjective
-        (BlowupJetSurjectivity.jetRestriction (centerIdeal d) (hyperplane d) n)) :
+        (BlowupJetSurjectivity.jetRestriction (centerIdeal d.interpolationDatum) (hyperplane d.interpolationDatum) n)) :
     GlobalInterpolationStatement restrictedBase := by
   apply globalInterpolation_of_eventual_packets
   intro ν hν d
-  exact eventual_packets_of_eventual_jetRestriction d (hjet ν hν d)
+  exact eventual_packets_of_eventual_jetRestriction d.interpolationDatum (hjet ν hν d)
 
 theorem globalInterpolation : GlobalInterpolationStatement restrictedBase := by
   apply globalInterpolation_of_eventual_jetRestriction
   intro ν _ d
-  exact AdmissibleJetSurjectivity.eventually_jetRestriction_surjective d
+  exact AdmissibleJetSurjectivity.eventually_jetRestriction_surjective d.interpolationDatum
 
 end PiExponent.AdmissibleMatrixInterpolation
 

@@ -1,10 +1,10 @@
 {
-  "target": "ResearchRestrictedConclusion",
+  "target": "Main",
   "toolchain": "leanprover/lean4:v4.36.0",
   "upstream": "3344da59991ed94f9ba711217b29c1d760badfa6",
   "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
-  "module_count": 865,
-  "geometric_specializations": [
+  "module_count": 872,
+  "geometric_modules": [
     "OAI.NumberTheory.PiExponent.Ampleness.AdmissibleBlowupAmple",
     "OAI.NumberTheory.PiExponent.Ampleness.AdmissibleBlowupGeometry",
     "OAI.NumberTheory.PiExponent.Ampleness.AdmissibleBlowupMargin",

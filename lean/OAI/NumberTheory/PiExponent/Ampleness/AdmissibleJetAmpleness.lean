@@ -2,9 +2,6 @@
 import OAI.NumberTheory.PiExponent.Ampleness.AdmissibleBlowupAmple
 import OAI.NumberTheory.PiExponent.Ampleness.GlobalBlowupJetSurjectivity
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 namespace PiExponent.AdmissibleJetSurjectivity
@@ -14,7 +11,7 @@ open PiExponentSeshadri.Geometry
 open PiExponent.AdmissibleBlowupGeometry PiExponent.BlowupJetSurjectivity
 attribute [local irreducible] AdmissibleBlowupGeometry.centerIdeal
   AdmissibleBlowupGeometry.hyperplane
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 theorem blowupBundle_ample :
     (blowupBundle (centerIdeal d) (hyperplane d)).IsAmple := by

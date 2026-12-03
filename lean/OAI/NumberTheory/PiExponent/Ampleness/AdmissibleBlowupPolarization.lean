@@ -2,16 +2,13 @@
 import OAI.NumberTheory.PiExponent.Ampleness.AdmissibleBlowupMargin
 import OAI.NumberTheory.PiExponent.Ampleness.BlowupAmpleTwist
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
 namespace PiExponent.AdmissibleBlowupGeometry
 open AlgebraicGeometry CategoryTheory
 open PiExponentSeshadri.Geometry NumericalAmpleness
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 theorem exists_ampleExponent : ∃ a : ℕ, 1 < a ∧ (((A d).pow a).tensor (J d)).IsAmple :=
   PiExponentSeshadri.BlowupGluing.exists_ample_exceptional_power_gt_one

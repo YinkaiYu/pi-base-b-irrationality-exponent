@@ -5,9 +5,6 @@ import OAI.NumberTheory.PiExponent.Approximation.ConstantPullbackDegree
 import OAI.NumberTheory.PiExponent.Geometry.AdmissibleCurveInequality
 import OAI.NumberTheory.PiExponent.LocalAlgebra.InvertibleIdealAway
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
@@ -129,7 +126,7 @@ theorem margin_of_contracted
   exact add_nonneg (by norm_num) (mul_nonneg (by linarith)
     (by exact_mod_cast hpos.le))
 
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 variable {E : Type*} [Field E] [Algebra ℂ E] [Algebra.EssFiniteType ℂ E]
 
 def contactSum (y : E) (x : Fin d.m → E)

@@ -2,9 +2,6 @@
 import OAI.NumberTheory.PiExponent.Ampleness.AdmissibleJetAmpleness
 import OAI.NumberTheory.PiExponent.Ampleness.BlowupJetSurjectivityComplete
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 namespace PiExponent.AdmissibleJetSurjectivity
@@ -14,7 +11,7 @@ open PiExponentSeshadri.Geometry
 open PiExponent.AdmissibleBlowupGeometry PiExponent.BlowupJetSurjectivity
 attribute [local irreducible] AdmissibleBlowupGeometry.centerIdeal
   AdmissibleBlowupGeometry.hyperplane
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 theorem eventual_jetRestriction_surjective :
     ∃ N, ∀ n, N ≤ n → Function.Surjective

@@ -1,16 +1,13 @@
 /- Modified for the fixed-power denominator theorem and Lean 4.36 compatibility. -/
 import OAI.NumberTheory.PiExponent.Ampleness.AdmissibleCurveModelDegrees
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
 namespace PiExponent.AdmissibleBlowupMargin
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 open AdmissibleBlowupGeometry CurveNormalizationModel
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 theorem affineCurveDegreeData (C : NumericalAmpleness.IntegralCurve (blowup d))
     (hn : ¬ ∃ x : compactification d, Set.range (C.embedding ≫ projection d) ⊆ {x})
@@ -23,7 +20,7 @@ end PiExponent.AdmissibleBlowupMargin
 
 namespace PiExponent.AdmissibleBlowupGeometry
 open AlgebraicGeometry
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 theorem uniform_curve_margin :
     ∀ C : NumericalAmpleness.IntegralCurve (blowup d),

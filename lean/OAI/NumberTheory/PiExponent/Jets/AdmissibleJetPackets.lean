@@ -2,9 +2,6 @@
 import OAI.NumberTheory.PiExponent.Ampleness.AdmissibleBlowupGeometry
 import OAI.NumberTheory.PiExponent.Jets.AffineJetFramedPackets
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
@@ -17,7 +14,7 @@ attribute [local irreducible] AdmissibleBlowupGeometry.affineChart AdmissibleBlo
   AdmissibleBlowupGeometry.centerIdeal
   AffineJetCoefficientInterface.Frame AffineJetCoefficientInterface.Sections
   AffineJetCoefficientInterface.coefficient
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 abbrev affineOpen := chartOpen (affineChart d)
 

@@ -33,6 +33,36 @@ theorem curveCenters_injective (i : Fin d.m) :
   apply Fin.ext
   exact_mod_cast he
 
+/-- Geometry underlying a tuple of fixed-base approximations to π. -/
+def interpolationDatum : InterpolationDatum where
+  m := d.m
+  K := d.K
+  m_pos := d.m_pos
+  w0 := d.w0
+  v0 := d.v0
+  theta := d.base.theta
+  sigma := d.sigma
+  w0_pos := d.w0_pos
+  v0_pos := d.v0_pos
+  theta_pos := d.base.theta_pos
+  sigma_pos := d.sigma_pos
+  rationalWeight := d.rationalWeight
+  x := d.x
+  cast_rationalWeight := d.cast_rationalWeight
+  x_zero := d.x_zero
+  x_one_le := d.x_one_le
+  weight_growth := d.weight_growth
+  sigma_volume := d.sigma_volume
+  sigma_centers := d.sigma_centers
+  sigma_theta := d.sigma_theta
+  curveCenters := d.curveCenters
+  curveCenters_injective := d.curveCenters_injective
+
+end PiNormality.RestrictedParameters.Data
+
+namespace OAI.PiExponent.InterpolationDatum
+variable (d : InterpolationDatum)
+
 theorem exact_weighted_curve_inequality
     {E : Type*} [Field E] [Algebra ℂ E] [Algebra.EssFiniteType ℂ E]
     (y : E) (x : Fin d.m → E)
@@ -49,6 +79,6 @@ theorem exact_weighted_curve_inequality
   CurveInequality.admissible_weighted_curve_inequality d y x d.curveCenters
     d.curveCenters_injective hgen htrdeg
 
-end PiNormality.RestrictedParameters.Data
+end OAI.PiExponent.InterpolationDatum
 end
 

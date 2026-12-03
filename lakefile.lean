@@ -10,11 +10,15 @@ require mathlib from git
 
 @[default_target]
 lean_lib PiPower where
-  roots := #[`Main, `OAI, `ResearchCheapTags, `ResearchClearedMinor, `ResearchClearedRows,
+  roots := #[`Main, `ResearchDigitChanges, `ResearchPaperAnalysis, `ResearchPaperInterpolation,
+    `ResearchPiConvergents, `ResearchPiOrbitLog, `ResearchTaylorDenominator,
+    `OAI, `ResearchCheapTags, `ResearchClearedMinor, `ResearchClearedRows,
     `ResearchDeterminant, `ResearchRestrictedAnalysis, `ResearchRestrictedArithmetic,
     `ResearchRestrictedComparison, `ResearchRestrictedConclusion, `ResearchRestrictedExponent,
     `ResearchRestrictedParameters, `ResearchScaledOrbit, `ResearchSmoothDenominators]
-  globs := #[.one `Main, .submodules `OAI, .one `ResearchCheapTags,
+  globs := #[.one `Main, .one `ResearchDigitChanges, .one `ResearchPaperAnalysis,
+    .one `ResearchPaperInterpolation, .one `ResearchPiConvergents, .one `ResearchPiOrbitLog,
+    .one `ResearchTaylorDenominator, .submodules `OAI, .one `ResearchCheapTags,
     .one `ResearchClearedMinor, .one `ResearchClearedRows, .one `ResearchDeterminant,
     .one `ResearchRestrictedAnalysis, .one `ResearchRestrictedArithmetic,
     .one `ResearchRestrictedComparison, .one `ResearchRestrictedConclusion,

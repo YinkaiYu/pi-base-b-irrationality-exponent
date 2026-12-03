@@ -3,9 +3,6 @@ import OAI.NumberTheory.PiExponent.Ampleness.AdmissibleBlowupGeometry
 import OAI.NumberTheory.PiExponent.Ampleness.BlowupCurveMargin
 import OAI.NumberTheory.PiExponent.Geometry.CurveNormalizedDegreeTransfer
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
@@ -13,7 +10,7 @@ namespace PiExponent.AdmissibleBlowupMargin
 open AlgebraicGeometry CategoryTheory
 open PiExponentSeshadri.Geometry NumericalAmpleness
 open AdmissibleBlowupGeometry BlowupCurveMargin
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 structure AffineCurveDegreeData (C : IntegralCurve (blowup d)) where
   E : Type

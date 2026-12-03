@@ -32,7 +32,7 @@ def clearedMatrix {m K : ℕ} {w0 v0 θ F H : ℝ}
     (selection : Row K v0 θ (logWeights q) H → Column w0 (logWeights q) H) :
     Matrix (Row K v0 θ (logWeights q) H) (Row K v0 θ (logWeights q) H) ℂ :=
   fun ρ σ =>
-    (denominator q (truncationOrders q F v0) H : ℂ) *
+    (denominator q (fun i => truncationOrders q F v0 i - 1) H : ℂ) *
       (rowScale q (fun i => ρ.2.1 i.succ) : ℂ) *
         ((columnScale q (fun i => (selection σ).1 i.succ) : ℂ) *
           selectedMinor K w0 v0 θ F H p q selection ρ σ)
@@ -42,6 +42,51 @@ def labelCost {m K : ℕ} {w0 H : ℝ} {w : Fin m → ℝ} (n : Fin m → ℕ)
 
 def rowOffset {m K : ℕ} {v0 θ H : ℝ} {w : Fin m → ℝ} (n : Fin m → ℕ)
     (ρ : Row K v0 θ w H) : ℕ := cost n (fun i => ρ.2.1 i.succ)
+
+/-- Integer scalar attached to a paper row and label, before embedding into the Gaussian integers. -/
+def labelScalar {m K : ℕ} {w0 v0 θ F H : ℝ} (q : Fin m → ℕ)
+    (ρ : Row K v0 θ (logWeights q) H) (t : Label K (logWeights q) w0 H) : ℂ :=
+  if t.1 = ρ.1 then clearedScalar (truncationOrders q F v0)
+    (fun i => ⌊H / logWeights q i⌋₊) (fun i => ρ.2.1 i.succ) (ρ.2.1 0)
+    t.2.1.1 t.2.2.val else 0
+
+/-- Gaussian-integer vector indexed by selected columns. -/
+def labelVector {m K : ℕ} {w0 v0 θ H : ℝ} {w : Fin m → ℝ} (p : Fin m → ℤ)
+    (selection : Row K v0 θ w H → Column w0 w H) (t : Label K w w0 H)
+    (σ : Row K v0 θ w H) : ℂ :=
+  vectorCoordinate p t.1.val t.2.1.1 t.2.2.val
+    ((selection σ).1 0) (fun i => (selection σ).1 i.succ)
+
+/-- Row decomposition with the manuscript's denominator, integer scalar
+coefficients, and Gaussian-integer fixed vectors. -/
+theorem selectedMinor_row_decomposition {m K : ℕ} {w0 v0 θ F H : ℝ}
+    (p : Fin m → ℤ) (b : ℕ) (hb : b ≠ 0) (n q : Fin m → ℕ)
+    (hqn : ∀ i, q i = b ^ n i) (hq : ∀ i, 2 ≤ q i) (hw0 : 0 < w0)
+    (selection : Row K v0 θ (logWeights q) H → Column w0 (logWeights q) H) :
+    (∀ (ρ : Row K v0 θ (logWeights q) H) (t : Label K (logWeights q) w0 H),
+      labelScalar (F := F) q ρ t ∈ (Int.castRingHom ℂ).range) ∧
+    (∀ t σ, labelVector p selection t σ ∈ GaussianInt.toComplex.range) ∧
+    (∀ ρ σ, clearedMatrix (F := F) p q selection ρ σ =
+      ∑ t, ((b : ℂ) ^ (labelCost n t - rowOffset n ρ) * labelScalar (F := F) q ρ t) *
+        labelVector p selection t σ) := by
+  refine ⟨?_, fun t σ => vectorCoordinate_integral _ _ _ _ _ _, ?_⟩
+  · intro ρ t
+    unfold labelScalar
+    split
+    · apply clearedScalar_integer
+      intro i
+      exact (Nat.sub_le _ _).trans (label_degree (fun i => ceil_log_weight_pos (hq i)) t.2.1.2 i)
+    · exact (Int.castRingHom ℂ).range.zero_mem
+  · intro ρ σ
+    rw [clearedMatrix, selectedMinor_expansion p b hb n q hqn hq hw0 selection]
+    rw [← sum_labels (logWeights q) w0 H ρ.1]
+    apply Finset.sum_congr rfl
+    intro t _
+    dsimp only [labelScalar, labelVector, rowOffset, labelCost]
+    split
+    · rename_i ht
+      rw [ht]
+    · simp
 
 /-- The determinant of the actual cleared minor is an explicit multiple of a power
 of b in the Gaussian integers. The exceptional tag count controls the exponent. -/
@@ -57,43 +102,19 @@ theorem cleared_det_exists {m K : ℕ} {w0 v0 θ F H : ℝ}
   classical
   let I := Row K v0 θ (logWeights q) H
   let J := Label K (logWeights q) w0 H
-  have hw : ∀ i, 0 < logWeights q i := fun i => ceil_log_weight_pos (hq i)
-  let cC (ρ : I) (t : J) : ℂ :=
-    if t.1 = ρ.1 then clearedScalar (truncationOrders q F v0)
-      (fun i => ⌊H / logWeights q i⌋₊) (fun i => ρ.2.1 i.succ) (ρ.2.1 0)
-      t.2.1.1 t.2.2.val else 0
-  let vC (t : J) (σ : I) : ℂ := vectorCoordinate p t.1.val t.2.1.1 t.2.2.val
-    ((selection σ).1 0) (fun i => (selection σ).1 i.succ)
-  have hc (ρ : I) (t : J) : cC ρ t ∈ GaussianInt.toComplex.range := by
-    dsimp [cC]
-    split
-    · apply clearedScalar_integral
-      intro i
-      exact (Nat.sub_le _ _).trans (label_degree hw t.2.1.2 i)
-    · exact GaussianInt.toComplex.range.zero_mem
-  have hv (t : J) (σ : I) : vC t σ ∈ GaussianInt.toComplex.range :=
-    vectorCoordinate_integral _ _ _ _ _ _
-  let c (ρ : I) (t : J) : GaussianInt := (hc ρ t).choose
+  obtain ⟨hc, hv, hrows⟩ := selectedMinor_row_decomposition (F := F) p b hb n q hqn hq hw0 selection
+  let c (ρ : I) (t : J) : GaussianInt := ((hc ρ t).choose : ℤ)
   let v (t : J) (σ : I) : GaussianInt := (hv t σ).choose
   let B : Matrix I I GaussianInt :=
     fun ρ => ∑ t : J, ((b : GaussianInt) ^ (labelCost n t - rowOffset n ρ) * c ρ t) • v t
-  have hce (ρ : I) (t : J) : GaussianInt.toComplex (c ρ t) = cC ρ t :=
-    (hc ρ t).choose_spec
-  have hve (t : J) (σ : I) : GaussianInt.toComplex (v t σ) = vC t σ :=
+  have hce (ρ : I) (t : J) : GaussianInt.toComplex (c ρ t) = labelScalar (F := F) q ρ t := by
+    simpa [c] using (hc ρ t).choose_spec
+  have hve (t : J) (σ : I) : GaussianInt.toComplex (v t σ) = labelVector p selection t σ :=
     (hv t σ).choose_spec
   have he (ρ σ : I) : GaussianInt.toComplex (B ρ σ) =
       clearedMatrix (F := F) p q selection ρ σ := by
-    simp only [B, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, map_sum, map_mul,
-      map_pow, map_natCast, hce, hve]
-    rw [clearedMatrix, selectedMinor_expansion p b hb n q hqn hq hw0 selection]
-    rw [← sum_labels (logWeights q) w0 H ρ.1]
-    apply Finset.sum_congr rfl
-    intro t _
-    dsimp only [cC, vC, rowOffset, labelCost]
-    split
-    · rename_i ht
-      rw [ht]
-    · simp
+    simpa only [B, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, map_sum, map_mul,
+      map_pow, map_natCast, hce, hve] using (hrows ρ σ).symm
   have hmatrix : B.map GaussianInt.toComplex = clearedMatrix (F := F) p q selection :=
     Matrix.ext he
   obtain ⟨z, hz⟩ := PiOrbit.Determinant.capacity_dvd_det (b : GaussianInt) A
@@ -144,12 +165,12 @@ theorem selectedMinor_log_lower {m K : ℕ} {w0 v0 θ F H : ℝ}
     (hdet : (selectedMinor K w0 v0 θ F H p q selection).det ≠ 0) :
     (((Fintype.card (Row K v0 θ (logWeights q) H) - bad.card) * A : ℕ) : ℝ) * Real.log b -
       (Fintype.card (Row K v0 θ (logWeights q) H) : ℝ) *
-        Real.log (denominator q (truncationOrders q F v0) H) - columnCost q selection ≤
+        Real.log (denominator q (fun i => truncationOrders q F v0 i - 1) H) - columnCost q selection ≤
       Real.log ‖(selectedMinor K w0 v0 θ F H p q selection).det‖ := by
   let J := Row K v0 θ (logWeights q) H
   let M := Fintype.card J
   let B := clearedMatrix (F := F) p q selection
-  let D := denominator q (truncationOrders q F v0) H
+  let D := denominator q (fun i => truncationOrders q F v0 i - 1) H
   let R (ρ : J) := rowScale q (fun i => ρ.2.1 i.succ)
   let C (σ : J) := columnScale q (fun i => (selection σ).1 i.succ)
   let V := selectedMinor K w0 v0 θ F H p q selection
@@ -260,7 +281,7 @@ theorem cheap_cost {m K : ℕ} {w0 H U wmin : ℝ} (b : ℕ) (hb : 2 ≤ b)
 
 /-- Strengthened arithmetic inequality in the same normalization as the paper.
 The single count hypothesis is independent of the selected minor. -/
-theorem selectedMinor_normalized_lower {m K : ℕ} {w0 v0 θ F H wmin A η : ℝ}
+theorem selectedMinor_normalized_lower_exact {m K : ℕ} {w0 v0 θ F H wmin A η : ℝ}
     (p : Fin m → ℤ) (b : ℕ) (hb : 2 ≤ b) (n q : Fin m → ℕ)
     (hqn : ∀ i, q i = b ^ n i) (hq : ∀ i, 2 ≤ q i) (hw0 : 0 < w0)
     (hK : 0 < K) (hv0 : 0 < v0) (hθ : 0 < θ) (hH : 0 < H)
@@ -269,23 +290,24 @@ theorem selectedMinor_normalized_lower {m K : ℕ} {w0 v0 θ F H wmin A η : ℝ
       η * (Fintype.card (Row K v0 θ (logWeights q) H) : ℝ))
     (selection : Row K v0 θ (logWeights q) H → Column w0 (logWeights q) H)
     (hdet : (selectedMinor K w0 v0 θ F H p q selection).det ≠ 0) :
-      -1 + (1 - η) * A - (Arithmetic.lcmConstant * F * m / v0 +
-        Arithmetic.lcmConstant * ∑ i, 1 / logWeights q i + 1 / wmin) ≤
+      -1 + (1 - η) * A - (TaylorDenominator.logConstant * F * m / v0 + 1 / wmin) ≤
       Real.log ‖(selectedMinor K w0 v0 θ F H p q selection).det‖ /
         ((Fintype.card (Row K v0 θ (logWeights q) H) : ℝ) * H) := by
   let I := Row K v0 θ (logWeights q) H
   let R := Fintype.card I
   let B := cheap K (logWeights q) w0 H (A * H)
-  let D := denominator q (truncationOrders q F v0) H
+  let D := denominator q (fun i => truncationOrders q F v0 i - 1) H
   let X := ⌈(A * H - H / wmin) / Real.log (b : ℝ)⌉₊
-  let E := Arithmetic.lcmConstant * F * m / v0 + Arithmetic.lcmConstant * ∑ i, 1 / logWeights q i
+  let E := TaylorDenominator.logConstant * F * m / v0
   have hw : ∀ i, 0 < logWeights q i := fun i => ceil_log_weight_pos (hq i)
   have hR : 0 < (R : ℝ) := by exact_mod_cast actual_row_card_pos hK hv0 hθ hH hw
   have hB : (B.card : ℝ) ≤ η * R := (by exact_mod_cast cheap_card K (logWeights q) w0 H (A * H) :
     (B.card : ℝ) ≤ ((K * (⌊H / w0⌋₊ + 1) * (realWeightedSimplex (logWeights q) (A * H)).card : ℕ) : ℝ)).trans hcount
   have he := selectedMinor_log_lower (F := F) p b hb n q hqn hq hw0 selection X B
     (fun t ht => cheap_cost b hb n q hqn hq hmin hwm t ht) hdet
-  have hD : Real.log D ≤ H * E := log_denominator_le F v0 H hF hv0 hH hw
+  have hD : Real.log D ≤ H * E := by
+    simpa [D, denominator, truncationOrders, E] using
+      TaylorDenominator.log_product_le Finset.univ (logWeights q) F v0 H hF hv0 hH.le (fun i _ => hw i)
   have hC := selected_column_log_cost_le q hq hw0 selection
   have hlog : 0 < Real.log (b : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < b))
   have hX : A * H - H / wmin ≤ (X : ℝ) * Real.log b :=
@@ -308,6 +330,35 @@ theorem selectedMinor_normalized_lower {m K : ℕ} {w0 v0 θ F H wmin A η : ℝ
   change columnCost q selection ≤ (R : ℝ) * H at hC
   ring_nf at he hLX hAX hMX hDX hC ⊢
   linarith only [he, hLX, hAX, hMX, hDX, hC]
+
+/-- The looser error used by the aggregate parameter bounds. -/
+theorem selectedMinor_normalized_lower {m K : ℕ} {w0 v0 θ F H wmin A η : ℝ}
+    (p : Fin m → ℤ) (b : ℕ) (hb : 2 ≤ b) (n q : Fin m → ℕ)
+    (hqn : ∀ i, q i = b ^ n i) (hq : ∀ i, 2 ≤ q i) (hw0 : 0 < w0)
+    (hK : 0 < K) (hv0 : 0 < v0) (hθ : 0 < θ) (hH : 0 < H)
+    (hF : 0 ≤ F) (hA : 0 ≤ A) (hmin : 0 < wmin) (hwm : ∀ i, wmin ≤ logWeights q i)
+    (hcount : ((K * (⌊H / w0⌋₊ + 1) * (realWeightedSimplex (logWeights q) (A * H)).card : ℕ) : ℝ) ≤
+      η * (Fintype.card (Row K v0 θ (logWeights q) H) : ℝ))
+    (selection : Row K v0 θ (logWeights q) H → Column w0 (logWeights q) H)
+    (hdet : (selectedMinor K w0 v0 θ F H p q selection).det ≠ 0) :
+      -1 + (1 - η) * A - (Arithmetic.lcmConstant * F * m / v0 +
+        Arithmetic.lcmConstant * ∑ i, 1 / logWeights q i + 1 / wmin) ≤
+      Real.log ‖(selectedMinor K w0 v0 θ F H p q selection).det‖ /
+        ((Fintype.card (Row K v0 θ (logWeights q) H) : ℝ) * H) := by
+  have h := selectedMinor_normalized_lower_exact p b hb n q hqn hq hw0 hK hv0 hθ hH
+    hF hA hmin hwm hcount selection hdet
+  have hconst : TaylorDenominator.logConstant ≤ Arithmetic.lcmConstant := by
+    unfold TaylorDenominator.logConstant Arithmetic.lcmConstant
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    have h2 := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+    norm_num at *
+    linarith
+  have hmain := div_le_div_of_nonneg_right
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hconst hF) (Nat.cast_nonneg m)) hv0.le
+  have hsum : 0 ≤ Arithmetic.lcmConstant * ∑ i, 1 / logWeights q i :=
+    mul_nonneg Arithmetic.lcmConstant_pos.le (Finset.sum_nonneg (fun i _ =>
+      div_nonneg zero_le_one (le_trans hmin.le (hwm i))))
+  linarith only [h, hmain, hsum]
 
 end
 end PiNormality.ClearedMinor

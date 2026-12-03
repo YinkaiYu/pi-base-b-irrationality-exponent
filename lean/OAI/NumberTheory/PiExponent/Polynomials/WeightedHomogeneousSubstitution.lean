@@ -3,9 +3,6 @@ import OAI.NumberTheory.PiExponent.Ampleness.AdmissibleBlowupGeometry
 import OAI.NumberTheory.PiExponent.Approximation.WeightedSliceDegree
 import OAI.NumberTheory.PiExponent.Geometry.ProjectiveCharts
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 namespace PiExponent.WeightedHomogeneousSubstitution
@@ -55,7 +52,7 @@ theorem dehomogenize_substitution [CommRing K] (a : σ → ι →₀ ℕ)
       · simp [dehomogenize, hj]
   exact RingHom.congr_fun he p
 
-theorem admissible_exponent_budget {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+theorem admissible_exponent_budget  (d : OAI.PiExponent.InterpolationDatum)
     (j : AdmissibleBlowupGeometry.Index d) :
     Finsupp.weight (fun i => (d.curveDegreeWeights i : ℝ))
       (AdmissibleBlowupGeometry.exponents d j) ≤ (AdmissibleBlowupGeometry.scale d).radius := by
@@ -66,7 +63,7 @@ theorem admissible_exponent_budget {ν Λ D : ℝ} (d : PiNormality.RestrictedPa
     exact_mod_cast hq
   simpa only [Finsupp.weight_eq_sum, nsmul_eq_mul, mul_comm] using hr
 
-theorem admissible_supportBound {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+theorem admissible_supportBound  (d : OAI.PiExponent.InterpolationDatum)
     (n : ℕ) (p : MvPolynomial.homogeneousSubmodule (AdmissibleBlowupGeometry.Index d) ℂ n) :
     SupportBound (fun i => (d.curveDegreeWeights i : ℝ))
       ((n : ℝ) * (AdmissibleBlowupGeometry.scale d).radius)
@@ -74,8 +71,8 @@ theorem admissible_supportBound {ν Λ D : ℝ} (d : PiNormality.RestrictedParam
         MvPolynomial.monomial (AdmissibleBlowupGeometry.exponents d j) (1 : ℂ)) p.val) :=
   supportBound_substitution _ _ _ (admissible_exponent_budget d) n p
 
-theorem admissible_dehomogenize_substitution {ν Λ D : ℝ}
-    (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+theorem admissible_dehomogenize_substitution
+    (d : OAI.PiExponent.InterpolationDatum)
     (p : MvPolynomial (AdmissibleBlowupGeometry.Index d) ℂ) :
     MvPolynomial.aeval (fun j : ChartVariables (AdmissibleBlowupGeometry.constantIndex d) =>
       MvPolynomial.monomial (AdmissibleBlowupGeometry.exponents d j.val) (1 : ℂ))

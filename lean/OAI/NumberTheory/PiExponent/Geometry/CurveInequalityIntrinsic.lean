@@ -4,9 +4,6 @@ import OAI.NumberTheory.PiExponent.Geometry.CurveInequality
 import OAI.NumberTheory.PiExponent.Geometry.CurvePrimeHeight
 import OAI.NumberTheory.PiExponent.Geometry.PlaceLocalRing
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
@@ -72,8 +69,8 @@ theorem weighted_curve_inequality {m K : ℕ}
   exact no_fibre_excess_of_constant_coordinate hres hfinite x c hc hz
     w v hw hv sigma hsigma hratio hconst hexcess
 
-theorem admissible_weighted_curve_inequality {nu Lambda C : ℝ}
-    (d : PiNormality.RestrictedParameters.Data restrictedBase nu Lambda C)
+theorem admissible_weighted_curve_inequality
+    (d : OAI.PiExponent.InterpolationDatum)
     (y : E) (x : Fin d.m → E) (c : Fin d.K → Fin d.m → ℂ)
     (hc : ∀ i, Function.Injective (fun j => c j i))
     (hgen : IntermediateField.adjoin ℂ

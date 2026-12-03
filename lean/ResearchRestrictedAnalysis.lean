@@ -1,12 +1,7 @@
-import ResearchRestrictedComparison
-import OAI.NumberTheory.PiExponent.Analysis.DeterminantAnalyticBound
-import OAI.NumberTheory.PiExponent.Analysis.TranslationCountLimit
-import OAI.NumberTheory.PiExponent.Approximation.MatrixTranslationBounds
+import ResearchPaperAnalysis
 
-/-! The analytic expansion and upper estimate are adapted from
-OAI.PiExponent.LiteralAnalytic in the openai/math repository,
-commit 3344da59991ed94f9ba711217b29c1d760badfa6, under its Apache-2.0 license.
-Here the approximation exponent is independent of the auxiliary parameter gap. -/
+/-! The finite analytic estimate applied to the parameter record used in
+the proof of the power-denominator theorem. -/
 
 open scoped BigOperators Topology
 open Filter OAI OAI.PiExponent
@@ -16,170 +11,113 @@ namespace PiNormality.RestrictedAnalysis
 
 variable {b : ℕ}
 
+noncomputable def asAnalyticData {nu : ℝ} (d : FixedData b nu) : PiNormality.PaperAnalysis.AnalyticData nu where
+  m := d.m
+  K := d.K
+  w0 := d.w0
+  v0 := d.v0
+  theta := d.base.theta
+  F0 := d.F0
+  wstar := d.wstar
+  A := d.base.A
+  eta := d.base.eta
+  p := finiteNumerators d
+  q := finiteDenominators d
+  K_pos := d.K_pos
+  w0_pos := d.w0_pos
+  v0_pos := d.v0_pos
+  theta_pos := d.base.theta_pos
+  F0_pos := d.F0_pos
+  wstar_pos := d.wstar_pos
+  A_pos := d.base.A_pos
+  eta_pos := d.base.eta_pos
+  q_two_le := finiteDenominators_two_le d
+  wstar_lower := fun i => (logWeights_eq d i).symm ▸ d.wstar_lower i
+  approximations := fun i => (d.approximations i.val).2.2
+
 noncomputable def fixedWeights {nu : ℝ} (d : FixedData b nu) : Fin d.m → ℝ :=
-  MatrixArithmetic.logWeights (finiteDenominators d)
+  PiNormality.PaperAnalysis.fixedWeights (asAnalyticData d)
 
 abbrev Transverse {nu : ℝ} (d : FixedData b nu) (H : ℝ) :=
-  ↥(MatrixTranslation.transverseIndices (fixedWeights d) H)
+  PiNormality.PaperAnalysis.Transverse (asAnalyticData d) H
 
 noncomputable def beta {nu : ℝ} (d : FixedData b nu) {H : ℝ} (r : Row d H) : Fin d.m →₀ ℕ :=
-  InterpolationMatrix.exponentVector (fun i => r.2.1 i.succ)
+  PiNormality.PaperAnalysis.beta (asAnalyticData d) r
 
 abbrev RowChoice {nu : ℝ} (d : FixedData b nu) (H : ℝ) (r : Row d H) :=
-  RowTranslation.RowChoices (MatrixTranslation.transverseIndices (fixedWeights d) H)
-    (beta d r) (r.2.1 0)
+  PiNormality.PaperAnalysis.RowChoice (asAnalyticData d) H r
 
 abbrev ChoiceFamily {nu : ℝ} (d : FixedData b nu) (H : ℝ) :=
-  ∀ r : Row d H, RowChoice d H r
+  PiNormality.PaperAnalysis.ChoiceFamily (asAnalyticData d) H
 
 noncomputable def indexWeight {nu : ℝ} (d : FixedData b nu) {H : ℝ} (a : Transverse d H) : ℝ :=
-  MatrixTranslationBounds.weight (fixedWeights d) (fun i => a.1 i)
+  PiNormality.PaperAnalysis.indexWeight (asAnalyticData d) a
 
 noncomputable def rowWeight {nu : ℝ} (d : FixedData b nu) {H : ℝ} (r : Row d H) : ℝ :=
-  MatrixTranslationBounds.weight (fixedWeights d) (fun i => beta d r i)
+  PiNormality.PaperAnalysis.rowWeight (asAnalyticData d) r
 
 noncomputable def choiceScalar {nu : ℝ} (d : FixedData b nu) {H : ℝ}
     (r : Row d H) (t : RowChoice d H r) : ℂ :=
-  RowTranslation.rowScalar
-    (fun i => (r.1.val : ℂ) *
-      (MatrixArithmetic.rationalCenters (finiteNumerators d) (finiteDenominators d) i - logarithmicPeriod))
-    (fun i => RowTranslation.tail
-      (MatrixArithmetic.truncationOrders (finiteDenominators d) d.F0 d.v0 i) (PowerSeries.log ℂ))
-    (beta d r) t.1.1 t.2.1 t.2.2
+  PiNormality.PaperAnalysis.choiceScalar (asAnalyticData d) r t
 
 noncomputable def choiceMatrix {nu : ℝ} (d : FixedData b nu) {H : ℝ}
     (selection : Row d H → Column d H) (f : ChoiceFamily d H) : Matrix (Row d H) (Row d H) ℂ :=
-  fun r c => PowerSeries.coeff (r.2.1 0 - (f r).2.2)
-    ((MatrixTranslation.periodMonomial r.1.val logarithmicPeriod
-      ((selection c).1 0) (fun i => (selection c).1 i.succ)).coeff (f r).1.1)
+  PiNormality.PaperAnalysis.choiceMatrix (asAnalyticData d) selection f
 
 theorem fixedWeights_pos {nu : ℝ} (d : FixedData b nu) (i : Fin d.m) :
-    0 < fixedWeights d i := by
-  change 0 < MatrixArithmetic.logWeights (finiteDenominators d) i
-  rw [logWeights_eq]
-  exact lt_of_lt_of_le zero_lt_one (d.x_one_le _)
+    0 < fixedWeights d i :=
+  PiNormality.PaperAnalysis.fixedWeights_pos (asAnalyticData d) i
 
 theorem fixedWeights_lower {nu : ℝ} (d : FixedData b nu) (i : Fin d.m) :
-    d.wstar ≤ fixedWeights d i := by
-  change d.wstar ≤ MatrixArithmetic.logWeights (finiteDenominators d) i
-  rw [logWeights_eq]
-  exact d.wstar_lower i
+    d.wstar ≤ fixedWeights d i :=
+  PiNormality.PaperAnalysis.fixedWeights_lower (asAnalyticData d) i
 
 theorem rowOrder_le {nu : ℝ} (d : FixedData b nu) {H : ℝ} (r : Row d H) :
-    (r.2.1 0 : ℝ) ≤ H / (d.v0 : ℝ) := by
-  have hr := InterpolationMatrix.row_weight_lt d.v0_pos d.base.theta_pos (fixedWeights_pos d) r
-  have hs : 0 ≤ (∑ i, fixedWeights d i * (r.2.1 i.succ : ℝ)) / (d.base.theta : ℝ) :=
-    div_nonneg (Finset.sum_nonneg fun i _ => mul_nonneg (fixedWeights_pos d i).le (Nat.cast_nonneg _))
-      d.base.theta_pos.le
-  apply (le_div_iff₀ d.v0_pos).mpr
-  nlinarith
+    (r.2.1 0 : ℝ) ≤ H / (d.v0 : ℝ) :=
+  PiNormality.PaperAnalysis.rowOrder_le (asAnalyticData d) r
 
 theorem indexWeight_nonneg {nu : ℝ} (d : FixedData b nu) {H : ℝ} (a : Transverse d H) :
-    0 ≤ indexWeight d a := by
-  unfold indexWeight MatrixTranslationBounds.weight
-  exact Finset.sum_nonneg fun i _ => mul_nonneg (fixedWeights_pos d i).le (Nat.cast_nonneg _)
+    0 ≤ indexWeight d a :=
+  PiNormality.PaperAnalysis.indexWeight_nonneg (asAnalyticData d) a
 
 theorem indexWeight_le {nu : ℝ} (d : FixedData b nu) {H : ℝ} (a : Transverse d H) :
     indexWeight d a ≤ H :=
-  (MatrixTranslation.mem_transverseIndices (fixedWeights d) H (fixedWeights_pos d) a.1).mp a.2
+  PiNormality.PaperAnalysis.indexWeight_le (asAnalyticData d) a
 
 theorem norm_choiceScalar_le {nu : ℝ} (d : FixedData b nu) (hnu : 0 ≤ nu)
     {H : ℝ} (r : Row d H) (t : RowChoice d H r) :
     ‖choiceScalar d r t‖ ≤ Real.exp
-      (-nu * (indexWeight d t.1 - rowWeight d r) + H * d.translationError) := by
-  have hK : (1 : ℝ) ≤ d.K := by exact_mod_cast d.K_pos
-  have hC : 0 ≤ Real.log (2 * (d.K : ℝ)) + nu :=
-    add_nonneg (Real.log_nonneg (by linarith)) hnu
-  have hk : ((t.2.2 : ℕ) : ℝ) ≤ H / (d.v0 : ℝ) := by
-    apply le_trans _ (rowOrder_le d r)
-    exact_mod_cast Nat.le_of_lt_succ t.2.2.isLt
-  have hT : ∀ i, 1 ≤ MatrixArithmetic.truncationOrders (finiteDenominators d) d.F0 d.v0 i :=
-    fun i => MatrixTranslationBounds.truncationOrder_pos d.F0_pos d.v0_pos (fixedWeights_pos d i)
-  have hTw : ∀ i, d.F0 * fixedWeights d i ≤
-      (d.v0 : ℝ) * MatrixArithmetic.truncationOrders (finiteDenominators d) d.F0 d.v0 i :=
-    fun _ => MatrixTranslationBounds.truncationOrder_budget d.v0_pos
-  have heps := MatrixTranslationBounds.actual_error_exp (finiteNumerators d) (finiteDenominators d)
-    r.1.val d.K nu d.K_pos r.1.isLt.le hnu
-    (fun i => le_trans (by decide : 1 ≤ 2) (finiteDenominators_two_le d i))
-    (fun i => (d.approximations i.val).2.2)
-  have hb := MatrixTranslationBounds.norm_rowScalar_exp_weight_difference
-    (fun i => (r.1.val : ℂ) *
-      (MatrixArithmetic.rationalCenters (finiteNumerators d) (finiteDenominators d) i - logarithmicPeriod))
-    (MatrixArithmetic.truncationOrders (finiteDenominators d) d.F0 d.v0)
-    (beta d r) t.1.1 t.2.1 t.2.2 (fixedWeights d)
-    (Real.log (2 * (d.K : ℝ)) + nu) nu H d.wstar d.v0 d.F0
-    hC hnu d.wstar_pos d.v0_pos d.F0_pos (fixedWeights_lower d) (indexWeight_le d t.1)
-    hk hT hTw heps
-  simpa only [choiceScalar, indexWeight, rowWeight, PiNormality.RestrictedParameters.Data.translationError, add_assoc]
-    using hb
+      (-nu * (indexWeight d t.1 - rowWeight d r) + H * d.translationError) :=
+  PiNormality.PaperAnalysis.norm_choiceScalar_le (asAnalyticData d) hnu r t
 
 theorem rowWeight_le_indexWeight_of_ne_zero {nu : ℝ} (d : FixedData b nu)
     {H : ℝ} (r : Row d H) (t : RowChoice d H r) (ht : choiceScalar d r t ≠ 0) :
-    rowWeight d r ≤ indexWeight d t.1 := by
-  have h := RowTranslation.rowScalar_ne_zero_le _ _ _ _ _ _ ht
-  unfold rowWeight indexWeight MatrixTranslationBounds.weight
-  exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (by exact_mod_cast h i)
-    (fixedWeights_pos d i).le
+    rowWeight d r ≤ indexWeight d t.1 :=
+  PiNormality.PaperAnalysis.rowWeight_le_indexWeight_of_ne_zero (asAnalyticData d) r t ht
 
 theorem actualRowCount_pos {nu : ℝ} (d : FixedData b nu) {H : ℝ} (hH : 0 < H) :
     0 < actualRowCount d H :=
-  MatrixArithmetic.actual_row_card_pos (lt_of_lt_of_le Nat.zero_lt_one d.K_pos) d.v0_pos d.base.theta_pos hH
-    (fixedWeights_pos d)
+  PiNormality.PaperAnalysis.actualRowCount_pos (asAnalyticData d) hH
 
 theorem sum_rowWeight_eq {nu : ℝ} (d : FixedData b nu) {H : ℝ} (hH : 0 < H) :
-    (∑ r : Row d H, rowWeight d r) = (actualRowCount d H : ℝ) * H * actualMean d H := by
-  have hM : (actualRowCount d H : ℝ) ≠ 0 := by exact_mod_cast (actualRowCount_pos d hH).ne'
-  unfold actualMean MatrixArithmetic.meanRowWeight
-  change (∑ r : Row d H, rowWeight d r) = (actualRowCount d H : ℝ) * H *
-    (MatrixArithmetic.rowWeightedSum d.K d.v0 d.base.theta (finiteDenominators d) H /
-      ((actualRowCount d H : ℝ) * H))
-  rw [mul_div_cancel₀ _ (mul_ne_zero hM hH.ne')]
-  unfold MatrixArithmetic.rowWeightedSum rowWeight MatrixTranslationBounds.weight beta fixedWeights
-  simp only [InterpolationMatrix.exponentVector_apply, mul_comm]
+    (∑ r : Row d H, rowWeight d r) = (actualRowCount d H : ℝ) * H * actualMean d H :=
+  PiNormality.PaperAnalysis.sum_rowWeight_eq (asAnalyticData d) hH
 
 theorem low_transverse_capacity {nu : ℝ} (d : FixedData b nu) (H : ℝ) :
     (((Finset.univ : Finset (Transverse d H)).filter
-      (fun A => indexWeight d A ≤ (d.base.A : ℝ) * H)).card : ℝ) ≤ lowIndexCount d H := by
-  classical
-  let f : {A : Transverse d H // indexWeight d A ≤ (d.base.A : ℝ) * H} →
-      ↥(MatrixTranslation.transverseIndices (fixedWeights d) ((d.base.A : ℝ) * H)) :=
-    fun A => ⟨A.1.1, (MatrixTranslation.mem_transverseIndices _ _ (fixedWeights_pos d) _).mpr A.2⟩
-  have hinj : Function.Injective f := by
-    intro A B h
-    apply Subtype.ext
-    apply Subtype.ext
-    have hh := congrArg Subtype.val h
-    simpa only [f] using hh
-  have hh := Fintype.card_le_of_injective f hinj
-  rw [Fintype.card_subtype] at hh
-  have hc : Fintype.card ↥(MatrixTranslation.transverseIndices (fixedWeights d)
-      ((d.base.A : ℝ) * H)) = lowIndexCount d H := by
-    simp only [Fintype.card_coe, MatrixTranslation.card_transverseIndices]
-    rfl
-  rw [hc] at hh
-  exact_mod_cast hh
+      (fun A => indexWeight d A ≤ (d.base.A : ℝ) * H)).card : ℝ) ≤ lowIndexCount d H :=
+  PiNormality.PaperAnalysis.low_transverse_capacity (asAnalyticData d) H
 
 theorem lowIndexCount_pos {nu : ℝ} (d : FixedData b nu) {H : ℝ} (hH : 0 < H) :
-    0 < lowIndexCount d H := by
-  apply Finset.card_pos.mpr
-  refine ⟨fun _ => 0, ?_⟩
-  apply (mem_realWeightedSimplex (fixedWeights_pos d)).mpr
-  simp only [Nat.cast_zero, mul_zero, Finset.sum_const_zero]
-  exact mul_nonneg d.base.A_pos.le hH.le
+    0 < lowIndexCount d H :=
+  PiNormality.PaperAnalysis.lowIndexCount_pos (asAnalyticData d) hH
 
 theorem norm_scalar_product_le {nu : ℝ} (d : FixedData b nu) (hnu : 0 ≤ nu)
     {H : ℝ} (hH : 0 < H) (f : ChoiceFamily d H) :
     ‖∏ r, choiceScalar d r (f r)‖ ≤ Real.exp
       (-nu * ((∑ r, indexWeight d (f r).1) - (actualRowCount d H : ℝ) * H * actualMean d H) +
-        (actualRowCount d H : ℝ) * H * d.translationError) := by
-  rw [norm_prod]
-  apply (Finset.prod_le_prod₀ (fun r _ => norm_nonneg _) (fun r _ => norm_choiceScalar_le d hnu r (f r))).trans
-  rw [← Real.exp_sum]
-  apply le_of_eq
-  congr 1
-  rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_sub_distrib, sum_rowWeight_eq d hH]
-  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, actualRowCount]
-  ring_nf
+        (actualRowCount d H : ℝ) * H * d.translationError) :=
+  PiNormality.PaperAnalysis.norm_scalar_product_le (asAnalyticData d) hnu hH f
 
 theorem norm_choiceMatrix_le {nu : ℝ} (d : FixedData b nu) {H : ℝ} (hH : 0 < H)
     (selection : Row d H → Column d H) (f : ChoiceFamily d H) :
@@ -187,23 +125,8 @@ theorem norm_choiceMatrix_le {nu : ℝ} (d : FixedData b nu) {H : ℝ} (hH : 0 <
       (-(Real.log 2 / 4) * (∑ A : Transverse d H,
         (Collision.multiplicity Finset.univ (fun r => (f r).1) A : ℝ) ^ 2) +
         (actualRowCount d H : ℝ) * H *
-          (d.holomorphicError + Collision.collisionRemainder (actualRowCount d H) H)) := by
-  have horders : ((∑ r : Row d H, (r.2.1 0 - ((f r).2.2 : ℕ)) : ℕ) : ℝ) ≤
-      (Fintype.card (Row d H) : ℝ) * H / (d.v0 : ℝ) := by
-    rw [Nat.cast_sum]
-    calc
-      _ ≤ ∑ r : Row d H, H / (d.v0 : ℝ) := by
-        apply Finset.sum_le_sum
-        intro r _
-        exact le_trans (by exact_mod_cast Nat.sub_le (r.2.1 0) ((f r).2.2 : ℕ)) (rowOrder_le d r)
-      _ = _ := by simp; ring_nf
-  have hb := formal_period_collision_bound (fun r => (f r).1) (fun A : Transverse d H => A.1)
-    (fun r => r.1.val) (fun r => r.2.1 0 - ((f r).2.2 : ℕ))
-    (fun c => (selection c).1 0) (fun c i => (selection c).1 i.succ) (fixedWeights d)
-    (lt_of_lt_of_le Nat.zero_lt_one d.K_pos) hH d.w0_pos d.wstar_pos (fixedWeights_lower d)
-    (fun r => r.1.isLt)
-    (fun c => InterpolationMatrix.column_weight_le d.w0_pos (fixedWeights_pos d) (selection c)) horders
-  convert! hb using 1
+          (d.holomorphicError + Collision.collisionRemainder (actualRowCount d H) H)) :=
+  PiNormality.PaperAnalysis.norm_choiceMatrix_le (asAnalyticData d) hH selection f
 
 theorem norm_actual_summand_le {nu : ℝ} (d : FixedData b nu) (hnu : 0 ≤ nu)
     {H : ℝ} (hH : 0 < H) (selection : Row d H → Column d H) (f : ChoiceFamily d H) :
@@ -211,68 +134,21 @@ theorem norm_actual_summand_le {nu : ℝ} (d : FixedData b nu) (hnu : 0 ≤ nu)
     Real.exp ((actualRowCount d H : ℝ) * H *
       (d.analyticError + Collision.collisionRemainder (actualRowCount d H) H +
         max (-collisionRate d H)
-          (-nu * ((d.base.A : ℝ) * (1 - d.base.eta) - actualMean d H)))) := by
-  classical
-  by_cases hs : (∏ r, choiceScalar d r (f r)) = 0
-  · simp [hs, Real.exp_nonneg]
-  have hmono : (actualRowCount d H : ℝ) * H * actualMean d H ≤ ∑ r, indexWeight d (f r).1 := by
-    rw [← sum_rowWeight_eq d hH]
-    apply Finset.sum_le_sum
-    intro r _
-    apply rowWeight_le_indexWeight_of_ne_zero d r (f r)
-    exact Finset.prod_ne_zero_iff.mp hs r (Finset.mem_univ r)
-  have hb := DeterminantAnalyticBound.translated_summand_bound
-    (fun r => (f r).1) (fun A : Transverse d H => indexWeight d A)
-    (∏ r, choiceScalar d r (f r)) (choiceMatrix d selection f).det
-    hH d.base.A_pos.le d.base.eta_pos.le hnu collisionConstant_pos.le
-    (by exact_mod_cast lowIndexCount_pos d hH)
-    (indexWeight_nonneg d) hmono (low_transverse_capacity d H)
-    (norm_scalar_product_le d hnu hH f) (norm_choiceMatrix_le d hH selection f)
-  convert! hb using 1
-  congr 1
-  unfold PiNormality.RestrictedParameters.Data.analyticError collisionRate collisionConstant actualRowCount
-  ring_nf
+          (-nu * ((d.base.A : ℝ) * (1 - d.base.eta) - actualMean d H)))) :=
+  PiNormality.PaperAnalysis.norm_actual_summand_le (asAnalyticData d) hnu hH selection f
 
 theorem actual_minor_expansion {nu : ℝ} (d : FixedData b nu) {H : ℝ}
     (selection : Row d H → Column d H) :
     (actualMinor d H selection).det =
-      ∑ f : ChoiceFamily d H, (∏ r, choiceScalar d r (f r)) * (choiceMatrix d selection f).det := by
-  classical
-  have hp : ∀ r c : Row d H,
-      (MatrixTranslation.periodMonomial r.1.val logarithmicPeriod
-        ((selection c).1 0) (fun i => (selection c).1 i.succ)).support ⊆
-        MatrixTranslation.transverseIndices (fixedWeights d) H := by
-    intro r c
-    apply MatrixTranslation.periodMonomial_support_subset _ _ _ _ _ _ (fixedWeights_pos d)
-    have hc := InterpolationMatrix.column_weight_le d.w0_pos (fixedWeights_pos d) (selection c)
-    have hz : 0 ≤ (d.w0 : ℝ) * ((selection c).1 0 : ℝ) :=
-      mul_nonneg d.w0_pos.le (Nat.cast_nonneg _)
-    linarith
-  have he := MatrixTranslation.det_matrix_translation
-    (MatrixArithmetic.rationalCenters (finiteNumerators d) (finiteDenominators d))
-    (MatrixArithmetic.truncationOrders (finiteDenominators d) d.F0 d.v0)
-    (fun r : Row d H => r.1.val) (fun r => r.2.1 0) logarithmicPeriod
-    (fun r i => r.2.1 i.succ) (fun c => (selection c).1 0)
-    (fun c i => (selection c).1 i.succ) (MatrixTranslation.transverseIndices (fixedWeights d) H) hp
-  convert! he using 1
+      ∑ f : ChoiceFamily d H, (∏ r, choiceScalar d r (f r)) * (choiceMatrix d selection f).det :=
+  PiNormality.PaperAnalysis.actual_minor_expansion (asAnalyticData d) selection
 
 theorem card_choiceFamily_le {nu : ℝ} (d : FixedData b nu) (H : ℝ) :
-    Fintype.card (ChoiceFamily d H) ≤ translationTermCount d.m d.v0 H ^ actualRowCount d H := by
-  classical
-  rw [Fintype.card_pi]
-  calc
-    _ ≤ ∏ _r : Row d H, translationTermCount d.m d.v0 H := by
-      apply Finset.prod_le_prod
-      intro r _
-      exact MatrixTranslation.row_term_count (fixedWeights d) H d.v0
-        (fun i => by change 1 ≤ MatrixArithmetic.logWeights (finiteDenominators d) i
-                     rw [logWeights_eq]; exact d.x_one_le _)
-        (beta d r) (r.2.1 0) (rowOrder_le d r)
-    _ = _ := by simp only [Finset.prod_const, Finset.card_univ, actualRowCount]
+    Fintype.card (ChoiceFamily d H) ≤ translationTermCount d.m d.v0 H ^ actualRowCount d H :=
+  PiNormality.PaperAnalysis.card_choiceFamily_le (asAnalyticData d) H
 
 noncomputable def analyticRemainder {nu : ℝ} (d : FixedData b nu) (H : ℝ) : ℝ :=
-  Collision.collisionRemainder (actualRowCount d H) H +
-    Real.log (translationTermCount d.m d.v0 H : ℝ) / H
+  PiNormality.PaperAnalysis.analyticRemainder (asAnalyticData d) H
 
 theorem actual_minor_analytic_bound {nu : ℝ} (d : FixedData b nu) (hnu : 0 ≤ nu)
     {H : ℝ} (hH : 0 < H) (selection : Row d H → Column d H)
@@ -280,42 +156,12 @@ theorem actual_minor_analytic_bound {nu : ℝ} (d : FixedData b nu) (hnu : 0 ≤
     Real.log ‖(actualMinor d H selection).det‖ / ((actualRowCount d H : ℝ) * H) ≤
       d.analyticError + analyticRemainder d H +
         max (-collisionRate d H)
-          (-nu * ((d.base.A : ℝ) * (1 - d.base.eta) - actualMean d H)) := by
-  have hQ : (0 : ℝ) < translationTermCount d.m d.v0 H := by
-    unfold translationTermCount
-    positivity
-  have hc : (Fintype.card (ChoiceFamily d H) : ℝ) ≤
-      (translationTermCount d.m d.v0 H : ℝ) ^ actualRowCount d H := by
-    exact_mod_cast card_choiceFamily_le d H
-  have hb := DeterminantAnalyticBound.log_norm_sum_le
-    (fun f : ChoiceFamily d H => (∏ r, choiceScalar d r (f r)) * (choiceMatrix d selection f).det)
-    (actualMinor d H selection).det (actualRowCount_pos d hH) hH hQ hc
-    (actual_minor_expansion d selection) hne (norm_actual_summand_le d hnu hH selection)
-  convert! hb using 1
-  unfold analyticRemainder
-  ring
+          (-nu * ((d.base.A : ℝ) * (1 - d.base.eta) - actualMean d H)) :=
+  PiNormality.PaperAnalysis.actual_minor_analytic_bound (asAnalyticData d) hnu hH selection hne
 
 theorem tendsto_analyticRemainder {nu : ℝ} (d : FixedData b nu) :
-    Tendsto (analyticRemainder d) atTop (𝓝 0) := by
-  have hv : 0 < d.v0 := by exact_mod_cast d.v0_pos
-  have ht : 0 < d.base.theta := by exact_mod_cast d.base.theta_pos
-  have hcount := MatrixCounting.tendsto_rowCount_normalized d.K d.v0 d.base.theta
-    (finiteDenominators d) hv ht (finiteDenominators_two_le d)
-  have hlead : 0 < (d.K : ℝ) * (d.base.theta : ℝ) ^ d.m /
-      (((d.m + 1).factorial : ℝ) * (d.v0 : ℝ) *
-        ∏ i, MatrixArithmetic.logWeights (finiteDenominators d) i) := by
-    apply div_pos
-    · apply mul_pos
-      · exact_mod_cast lt_of_lt_of_le Nat.zero_lt_one d.K_pos
-      · exact pow_pos d.base.theta_pos _
-    · apply mul_pos
-      · exact mul_pos (by positivity) d.v0_pos
-      · exact Finset.prod_pos (fun i _ => fixedWeights_pos d i)
-  have hr := tendsto_collisionRemainder_of_normalized_pow
-    (M := actualRowCount d) hcount hlead
-  have hq := tendsto_log_translationTermCount_div d.m d.v0_pos
-  convert! hr.add hq using 1
-  norm_num
+    Tendsto (analyticRemainder d) atTop (𝓝 0) :=
+  PiNormality.PaperAnalysis.tendsto_analyticRemainder (asAnalyticData d)
 
 theorem analyticAggregate (b : ℕ) : AnalyticAggregateStatement b := by
   intro nu hnu d

@@ -2,9 +2,6 @@
 import OAI.NumberTheory.PiExponent.Ampleness.AdmissibleBlowupGeometry
 import OAI.NumberTheory.PiExponent.Ampleness.CurveBlowupImage
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
@@ -12,7 +9,7 @@ open CategoryTheory AlgebraicGeometry TopologicalSpace
 
 namespace PiExponent.AdmissibleCurveImage
 open AdmissibleBlowupGeometry CurveBlowupImage
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 theorem center_point_isClosed (x : compactification d)
     (hx : x ∈ (centerIdeal d).support) : IsClosed ({x} : Set (compactification d)) := by

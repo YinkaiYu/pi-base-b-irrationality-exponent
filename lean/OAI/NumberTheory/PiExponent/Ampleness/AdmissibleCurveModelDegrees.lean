@@ -2,9 +2,6 @@
 import OAI.NumberTheory.PiExponent.Ampleness.ExceptionalCurveDegree
 import OAI.NumberTheory.PiExponent.Geometry.AdmissibleCurveModel
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
@@ -12,7 +9,7 @@ namespace PiExponent.AdmissibleCurveModel
 open AlgebraicGeometry CategoryTheory
 open PiExponentSeshadri.Geometry
 open AdmissibleBlowupGeometry CurveNormalizationModel
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 def degreeData (C : NumericalAmpleness.IntegralCurve (blowup d))
     (r : ModelData d C) : AdmissibleBlowupMargin.AffineCurveDegreeData d C := by

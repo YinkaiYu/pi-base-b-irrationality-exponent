@@ -2,14 +2,11 @@
 import OAI.NumberTheory.PiExponent.Ampleness.NumericalAmplenessTheorem
 import OAI.NumberTheory.PiExponent.Geometry.AdmissibleCurveDegreeData
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
 namespace PiExponent.AdmissibleBlowupGeometry
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 theorem interpolationBundle_ample : (interpolationBundle d).IsAmple :=
   NumericalAmpleness.isAmple_of_uniform_curve_margin (structureMap d)

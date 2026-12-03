@@ -64,4 +64,25 @@ theorem capacity_dvd_det {R I J : Type*} [CommRing R]
       Matrix.det (fun i => ∑ j, (b ^ (cost j - offset i) * c i j) • v j) :=
   shared_power_dvd_det b _ _ c v (weight_budget cost offset A bad hbad)
 
+/-- Multilinear common-power divisibility for an arbitrary row decomposition.
+Only the exponents of nonzero row coefficients need agree with the cost difference. -/
+theorem row_decomposition_dvd_det {R I J : Type*} [CommRing R]
+    [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
+    (U : Matrix I I R) (b : R) (e : I → J → ℕ) (c : I → J → R) (v : J → I → R)
+    (cost : J → ℕ) (offset : I → ℕ) (A : ℕ) (bad : Finset J)
+    (hrow : ∀ i, U i = ∑ j, (b ^ e i j * c i j) • v j)
+    (hexp : ∀ i j, c i j ≠ 0 → e i j = cost j - offset i)
+    (hbad : ∀ j ∉ bad, A ≤ cost j) :
+    b ^ ((Fintype.card I - bad.card) * A - ∑ i, offset i) ∣ U.det := by
+  have hU : U = fun i => ∑ j, (b ^ (cost j - offset i) * c i j) • v j := by
+    funext i
+    rw [hrow]
+    apply Finset.sum_congr rfl
+    intro j _
+    by_cases hc : c i j = 0
+    · simp [hc]
+    · rw [hexp i j hc]
+  rw [hU]
+  exact capacity_dvd_det b A cost offset c v bad hbad
+
 end PiOrbit.Determinant

@@ -13,9 +13,6 @@ import OAI.NumberTheory.PiExponent.LocalAlgebra.IdealTensorPowers
 import OAI.NumberTheory.PiExponent.LocalAlgebra.PresentedIdealIso
 import OAI.NumberTheory.PiExponent.LocalAlgebra.SectionZeroIdeal
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 namespace PiExponent.ExceptionalCurveDegree
@@ -472,7 +469,7 @@ theorem compactIdeal_degree_eq_neg_contact_sum [X.IsSeparated]
 end Curve
 
 theorem admissible_degree_eq_neg_contactSum
-    {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+     (d : OAI.PiExponent.InterpolationDatum)
     {E : Type} [Field E] [Algebra ℂ E] [Algebra.EssFiniteType ℂ E]
     (y : E) (x : Fin d.m → E)
     (hgen : IntermediateField.adjoin ℂ

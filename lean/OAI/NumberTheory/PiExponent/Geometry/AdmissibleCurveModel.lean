@@ -2,16 +2,13 @@
 import OAI.NumberTheory.PiExponent.Ampleness.AdmissibleBlowupPolarization
 import OAI.NumberTheory.PiExponent.Geometry.AdmissibleCurveCoordinates
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
 namespace PiExponent.AdmissibleCurveModel
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 open AdmissibleBlowupGeometry CurveNormalizationModel
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 structure ModelData (C : NumericalAmpleness.IntegralCurve (blowup d)) where
   E : Type

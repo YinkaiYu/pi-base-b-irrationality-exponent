@@ -6,9 +6,6 @@ import OAI.NumberTheory.PiExponent.Geometry.AdmissibleCurveInequality
 import OAI.NumberTheory.PiExponent.Geometry.CurveMonomialMap
 import OAI.NumberTheory.PiExponent.Jets.CompactLogJetIdeal
 
-variable {restrictedBase : ℕ}
-
-
 namespace OAI
 
 noncomputable section
@@ -16,7 +13,7 @@ namespace PiExponent.AdmissibleBlowupGeometry
 open AlgebraicGeometry CategoryTheory TopologicalSpace
 open PiExponentSeshadri.Geometry
 open WeightedGeometryScale
-variable {ν Λ D : ℝ} (d : PiNormality.RestrictedParameters.Data restrictedBase ν Λ D)
+variable (d : OAI.PiExponent.InterpolationDatum)
 
 def scale : Scale d.curveDegreeWeights d.curveJetWeights :=
   chooseScale d.curveDegreeWeights d.curveJetWeights
