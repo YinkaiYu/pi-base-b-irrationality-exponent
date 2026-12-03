@@ -5,13 +5,12 @@
 **Yin-Kai Yu**  
 Institute of Physics, Chinese Academy of Sciences · [`yuyinkai@iphy.ac.cn`](mailto:yuyinkai@iphy.ac.cn)
 
-[![Online HTML Reader](https://img.shields.io/badge/Reader-Online_HTML-0F766E?style=for-the-badge)](https://www.yykspace.com/pi-base-b-irrationality-exponent/)
-[![Manuscript PDF](https://img.shields.io/badge/Paper-PDF_(JLMS)-1B365D?style=for-the-badge)](paper/main.pdf)
-[![Manuscript Markdown](https://img.shields.io/badge/Paper-Markdown-334155?style=for-the-badge)](paper/main.md)
-[![Paper CI](https://img.shields.io/github/actions/workflow/status/YinkaiYu/pi-base-b-irrationality-exponent/paper.yml?branch=main&label=Paper%20CI&style=for-the-badge)](.github/workflows/paper.yml)
-[![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-4338CA?style=for-the-badge)](lean/Main.lean)
-[![Axioms](https://img.shields.io/badge/Axioms-Standard_Only-15803D?style=for-the-badge)](verification/axioms.txt)
-[![License](https://img.shields.io/badge/License-Apache_2.0-64748B?style=for-the-badge)](LICENSE)
+[![Online Reader](https://img.shields.io/badge/Reader-HTML-blue)](https://www.yykspace.com/pi-base-b-irrationality-exponent/)
+[![PDF](https://img.shields.io/badge/Paper-PDF-b31b1b)](paper/main.pdf)
+[![Paper CI](https://github.com/YinkaiYu/pi-base-b-irrationality-exponent/actions/workflows/paper.yml/badge.svg)](https://github.com/YinkaiYu/pi-base-b-irrationality-exponent/actions/workflows/paper.yml)
+[![Pages](https://github.com/YinkaiYu/pi-base-b-irrationality-exponent/actions/workflows/pages.yml/badge.svg)](https://github.com/YinkaiYu/pi-base-b-irrationality-exponent/actions/workflows/pages.yml)
+[![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-blueviolet)](lean/Main.lean)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-lightgrey)](LICENSE)
 
 </div>
 
@@ -22,7 +21,7 @@ Institute of Physics, Chinese Academy of Sciences · [`yuyinkai@iphy.ac.cn`](mai
 | Edition | Description | Link |
 | --- | --- | --- |
 | **Online HTML Reader** | Interactive KaTeX reader with sticky table of contents, light/dark theme toggle, and one-click BibTeX copy (deployed via GitHub Pages) | [`www.yykspace.com/...`](https://www.yykspace.com/pi-base-b-irrationality-exponent/) |
-| **Compiled PDF** | Publication-grade Palatino (`article` + `mathpazo`) manuscript prepared for *Journal of the London Mathematical Society* | [`paper/main.pdf`](paper/main.pdf) |
+| **Compiled PDF** | Publication-grade Palatino (`article` + `mathpazo`) manuscript | [`paper/main.pdf`](paper/main.pdf) |
 | **Synchronized Markdown** | GitHub-native MathJax edition kept in exact numbering lockstep with the PDF | [`paper/main.md`](paper/main.md) |
 | **LaTeX & BibTeX Source** | Authoritative mathematical source and Crossref-verified bibliography (27 entries) | [`paper/main.tex`](paper/main.tex) · [`paper/refs.bib`](paper/refs.bib) |
 

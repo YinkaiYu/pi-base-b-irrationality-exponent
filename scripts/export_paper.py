@@ -11,6 +11,9 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from paper_zh import ENV_KINDS_ZH, ZH_MAP
+
 ROOT = Path(__file__).resolve().parents[1]
 PAPER_DIR = ROOT / "paper"
 TEX_PATH = PAPER_DIR / "main.tex"
@@ -438,6 +441,15 @@ class DocState:
     tab_num: int = 0
     labels: dict[str, tuple[str, str, str]] = field(default_factory=dict)  # label -> (kind, display_num, html_id)
     toc: list[tuple[int, str, str]] = field(default_factory=list)  # (level, title_html, html_id)
+    toc_zh: list[tuple[int, str, str]] = field(default_factory=list)  # (level, title_html, html_id)
+
+
+def tr_zh(text: str) -> str:
+    """Look up the Chinese translation for a normalized LaTeX prose string."""
+    key = " ".join(text.split())
+    if key not in ZH_MAP:
+        raise KeyError(f"Missing Chinese translation for: {key!r}")
+    return ZH_MAP[key]
 
 
 def preprocess_latex_body(tex: str) -> str:
@@ -629,7 +641,7 @@ def assign_labels(blocks: list[dict], state: DocState) -> None:
             blk["items"] = parsed_items
 
 
-def render_inline(text: str, state: DocState, is_html: bool) -> str:
+def render_inline(text: str, state: DocState, is_html: bool, id_suffix: str = "") -> str:
     """Render inline LaTeX prose (including inline math, refs, cites, formatting)."""
     # Protect inline math spans $...$ first
     out = []
@@ -693,7 +705,7 @@ def render_inline(text: str, state: DocState, is_html: bool) -> str:
             lbl, pos = read_balanced_arg(text, i + 6)
             _, num, hid = state.labels[lbl]
             if is_html:
-                out.append(f'<a class="xref" href="#{hid}">({num})</a>')
+                out.append(f'<a class="xref" href="#{hid}{id_suffix}">({num})</a>')
             else:
                 out.append(f"[({num})](#{hid})")
             i = pos
@@ -704,7 +716,7 @@ def render_inline(text: str, state: DocState, is_html: bool) -> str:
             lbl, pos = read_balanced_arg(text, i + 4)
             _, num, hid = state.labels[lbl]
             if is_html:
-                out.append(f'<a class="xref" href="#{hid}">{num}</a>')
+                out.append(f'<a class="xref" href="#{hid}{id_suffix}">{num}</a>')
             else:
                 out.append(f"[{num}](#{hid})")
             i = pos
@@ -816,14 +828,14 @@ def render_inline(text: str, state: DocState, is_html: bool) -> str:
     return "".join(segs)
 
 
-def format_display_math(expr: str, env: str = "disp", eq_num: str | None = None, eq_id: str | None = None, is_html: bool = False) -> str:
+def format_display_math(expr: str, env: str = "disp", eq_num: str | None = None, eq_id: str | None = None, is_html: bool = False, id_suffix: str = "") -> str:
     expr = expand_math_macros(expr.strip())
     if env == "align*":
         expr = f"\\begin{{aligned}}\n{expr}\n\\end{{aligned}}"
     if is_html:
         if eq_num:
             return (
-                f'<div class="math-block numbered" id="{eq_id}">'
+                f'<div class="math-block numbered" id="{eq_id}{id_suffix}">'
                 f'<div class="math-expr">$${expr}$$</div>'
                 f'<span class="eq-num">({eq_num})</span>'
                 f"</div>"
@@ -960,52 +972,62 @@ def render_blocks_md(blocks: list[dict], state: DocState, indent: str = "") -> l
     return out
 
 
-def render_blocks_html(blocks: list[dict], state: DocState) -> list[str]:
+def render_blocks_html(blocks: list[dict], state: DocState, lang: str = "en") -> list[str]:
+    is_zh = lang == "zh"
+    id_suffix = "-zh" if is_zh else ""
+    t_fn = tr_zh if is_zh else (lambda s: s)
+    toc_list = state.toc_zh if is_zh else state.toc
     out: list[str] = []
     for blk in blocks:
         t = blk["type"]
         if t == "section":
-            title_html = render_inline(blk["title"], state, True)
-            state.toc.append((1, f"{blk['num']}. {title_html}", blk["id"]))
-            out.append(f'<h2 id="{blk["id"]}" class="sec-heading"><span class="sec-num">{blk["num"]}.</span> {title_html}</h2>')
+            title_html = render_inline(t_fn(blk["title"]), state, True, id_suffix)
+            toc_list.append((1, f"{blk['num']}. {title_html}", f"{blk['id']}{id_suffix}"))
+            out.append(f'<h2 id="{blk["id"]}{id_suffix}" class="sec-heading"><span class="sec-num">{blk["num"]}.</span> {title_html}</h2>')
         elif t == "subsection":
-            title_html = render_inline(blk["title"], state, True)
-            state.toc.append((2, f"{blk['num']}. {title_html}", blk["id"]))
-            out.append(f'<h3 id="{blk["id"]}" class="subsec-heading"><span class="sec-num">{blk["num"]}.</span> {title_html}</h3>')
+            title_html = render_inline(t_fn(blk["title"]), state, True, id_suffix)
+            toc_list.append((2, f"{blk['num']}. {title_html}", f"{blk['id']}{id_suffix}"))
+            out.append(f'<h3 id="{blk["id"]}{id_suffix}" class="subsec-heading"><span class="sec-num">{blk["num"]}.</span> {title_html}</h3>')
         elif t == "para":
-            out.append(f'<p>{render_inline(blk["text"], state, True)}</p>')
+            out.append(f'<p>{render_inline(t_fn(blk["text"]), state, True, id_suffix)}</p>')
         elif t == "disp_math":
-            out.append(format_display_math(blk["math"], is_html=True))
+            out.append(format_display_math(blk["math"], is_html=True, id_suffix=id_suffix))
         elif t == "env_math":
-            out.append(format_display_math(blk["math"], env=blk["env"], eq_num=blk.get("num"), eq_id=blk.get("id"), is_html=True))
+            out.append(format_display_math(blk["math"], env=blk["env"], eq_num=blk.get("num"), eq_id=blk.get("id"), is_html=True, id_suffix=id_suffix))
         elif t == "env":
             env = blk["env"]
-            kind = blk["kind"]
+            kind = ENV_KINDS_ZH.get(blk["kind"], blk["kind"]) if is_zh else blk["kind"]
             num = blk.get("num")
-            opt = f' <span class="env-opt">({render_inline(blk["opt"], state, True)})</span>' if blk["opt"] else ""
-            children_html = render_blocks_html(blk["children"], state)
+            opt_txt = render_inline(t_fn(blk["opt"]), state, True, id_suffix) if blk["opt"] else ""
+            opt = f' <span class="env-opt">（{opt_txt}）</span>' if (opt_txt and is_zh) else (f' <span class="env-opt">({opt_txt})</span>' if opt_txt else "")
+            children_html = render_blocks_html(blk["children"], state, lang=lang)
             if env == "proof":
-                title_txt = render_inline(blk["opt"], state, True) if blk["opt"] else "Proof"
+                default_proof = "证明" if is_zh else "Proof"
+                title_txt = opt_txt if opt_txt else default_proof
+                punct = "：" if is_zh else "."
                 if children_html and children_html[0].startswith("<p>"):
-                    children_html[0] = f'<p><span class="proof-title">{title_txt}.</span> ' + children_html[0][3:]
+                    children_html[0] = f'<p><span class="proof-title">{title_txt}{punct}</span> ' + children_html[0][3:]
                 else:
-                    children_html.insert(0, f'<p><span class="proof-title">{title_txt}.</span></p>')
+                    children_html.insert(0, f'<p><span class="proof-title">{title_txt}{punct}</span></p>')
                 if children_html and children_html[-1].endswith("</p>"):
                     children_html[-1] = children_html[-1][:-4] + ' <span class="qed" aria-label="QED">&#x25A1;</span></p>'
                 else:
                     children_html.append('<p class="qed-line"><span class="qed" aria-label="QED">&#x25A1;</span></p>')
                 out.append('<div class="env-proof">\n' + "\n".join(children_html) + "\n</div>")
             elif env == "remark":
+                rem_title = "注。" if is_zh else "Remark."
                 if children_html and children_html[0].startswith("<p>"):
-                    children_html[0] = '<p><span class="remark-title">Remark.</span> ' + children_html[0][3:]
+                    children_html[0] = f'<p><span class="remark-title">{rem_title}</span> ' + children_html[0][3:]
                 out.append('<aside class="env-remark">\n' + "\n".join(children_html) + "\n</aside>")
             else:
                 cls = "env-card env-main" if blk["label"] in ("thm:main", "thm:smooth") else "env-card"
+                title_sep = "" if is_zh else " "
+                title_end = "。" if is_zh else "."
                 if children_html and children_html[0].startswith("<p>"):
-                    children_html[0] = f'<p><span class="env-title">{kind} {num}{opt}.</span> ' + children_html[0][3:]
+                    children_html[0] = f'<p><span class="env-title">{kind}{title_sep}{num}{opt}{title_end}</span> ' + children_html[0][3:]
                 else:
-                    children_html.insert(0, f'<p><span class="env-title">{kind} {num}{opt}.</span></p>')
-                out.append(f'<section id="{blk["id"]}" class="{cls}">\n' + "\n".join(children_html) + "\n</section>")
+                    children_html.insert(0, f'<p><span class="env-title">{kind}{title_sep}{num}{opt}{title_end}</span></p>')
+                out.append(f'<section id="{blk["id"]}{id_suffix}" class="{cls}">\n' + "\n".join(children_html) + "\n</section>")
         elif t == "list":
             is_enum = blk["env"] == "enumerate"
             opt = blk.get("opt") or ""
@@ -1015,29 +1037,31 @@ def render_blocks_html(blocks: list[dict], state: DocState) -> list[str]:
             cls = ' class="alpha-list"' if alpha else (' class="roman-list"' if roman else "")
             items_html = []
             for ch_blocks in blk["items"]:
-                rendered = render_blocks_html(ch_blocks, state)
+                rendered = render_blocks_html(ch_blocks, state, lang=lang)
                 items_html.append(f"<li>\n" + "\n".join(rendered) + "\n</li>")
             out.append(f"<{tag}{cls}>\n" + "\n".join(items_html) + f"\n</{tag}>")
         elif t == "figure":
-            cap = render_inline(extract_caption(blk["inner"]), state, True)
+            cap = render_inline(t_fn(extract_caption(blk["inner"])), state, True, id_suffix)
             svg_inline = generate_parameter_wedge_svg()
+            fig_lbl = f'图 {blk["num"]}：' if is_zh else f'Figure {blk["num"]}. '
             out.append(
-                f'<figure id="{blk["id"]}" class="paper-figure">\n'
+                f'<figure id="{blk["id"]}{id_suffix}" class="paper-figure">\n'
                 f'  <div class="svg-frame">{svg_inline}</div>\n'
-                f'  <figcaption><strong>Figure {blk["num"]}.</strong> {cap}</figcaption>\n'
+                f'  <figcaption><strong>{fig_lbl}</strong>{cap}</figcaption>\n'
                 f"</figure>"
             )
         elif t == "table":
-            cap = render_inline(extract_caption(blk["inner"]), state, True)
+            cap = render_inline(t_fn(extract_caption(blk["inner"])), state, True, id_suffix)
             headers, rows = parse_table_rows(blk["inner"])
-            ths = "".join(f"<th>{render_inline(h, state, True)}</th>" for h in headers)
+            ths = "".join(f"<th>{render_inline(t_fn(h), state, True, id_suffix)}</th>" for h in headers)
             trs = []
             for r in rows:
-                tds = "".join(f"<td>{render_inline(c, state, True)}</td>" for c in r)
+                tds = "".join(f"<td>{render_inline(t_fn(c), state, True, id_suffix)}</td>" for c in r)
                 trs.append(f"<tr>{tds}</tr>")
+            tab_lbl = f'表 {blk["num"]}：' if is_zh else f'Table {blk["num"]}. '
             out.append(
-                f'<div id="{blk["id"]}" class="table-wrap">\n'
-                f'  <div class="table-caption"><strong>Table {blk["num"]}.</strong> {cap}</div>\n'
+                f'<div id="{blk["id"]}{id_suffix}" class="table-wrap">\n'
+                f'  <div class="table-caption"><strong>{tab_lbl}</strong>{cap}</div>\n'
                 f'  <table class="paper-table">\n'
                 f"    <thead><tr>{ths}</tr></thead>\n"
                 f"    <tbody>\n      " + "\n      ".join(trs) + "\n    </tbody>\n"
@@ -1113,8 +1137,9 @@ def build_outputs() -> tuple[str, str, str]:
         md_parts.append(f'<a id="ref-{entry.key}"></a>\n{entry.number}. {entry.format_markdown()}\n')
     md_content = "\n".join(md_parts).rstrip() + "\n"
 
-    # Build HTML
+    # Build HTML (bilingual EN + ZH)
     abs_html_parts = []
+    abs_html_parts_zh = []
     for ap in abstract_paras:
         sub_chunks = re.split(r"(\\\[.*?\\\])", ap, flags=re.S)
         for sc in sub_chunks:
@@ -1123,11 +1148,15 @@ def build_outputs() -> tuple[str, str, str]:
                 continue
             if sc.startswith("\\[") and sc.endswith("\\]"):
                 abs_html_parts.append(format_display_math(sc[2:-2], is_html=True))
+                abs_html_parts_zh.append(format_display_math(sc[2:-2], is_html=True, id_suffix="-zh"))
             else:
                 abs_html_parts.append(f"<p>{render_inline(sc, state, True)}</p>")
+                abs_html_parts_zh.append(f"<p>{render_inline(tr_zh(sc), state, True, '-zh')}</p>")
     abs_html = "\n".join(abs_html_parts)
+    abs_html_zh = "\n".join(abs_html_parts_zh)
 
-    body_html = "\n".join(render_blocks_html(blocks, state))
+    body_html = "\n".join(render_blocks_html(blocks, state, lang="en"))
+    body_html_zh = "\n".join(render_blocks_html(blocks, state, lang="zh"))
     refs_html = "\n".join(
         f'<li id="ref-{html.escape(e.key)}" value="{e.number}">{e.format_html()}</li>'
         for e in ordered_bib
@@ -1138,6 +1167,12 @@ def build_outputs() -> tuple[str, str, str]:
         toc_items.append(f'<li class="toc-l{lvl}"><a href="#{hid}">{title_html}</a></li>')
     toc_items.append('<li class="toc-l1"><a href="#sec-references">References</a></li>')
     toc_html = "\n".join(toc_items)
+
+    toc_items_zh = ['<li class="toc-l1"><a href="#abstract-zh">摘要</a></li>']
+    for lvl, title_html, hid in state.toc_zh:
+        toc_items_zh.append(f'<li class="toc-l{lvl}"><a href="#{hid}">{title_html}</a></li>')
+    toc_items_zh.append('<li class="toc-l1"><a href="#sec-references">参考文献</a></li>')
+    toc_html_zh = "\n".join(toc_items_zh)
 
     bibtex_text = html.escape(build_bibtex_entry())
 
@@ -1430,6 +1465,11 @@ def build_outputs() -> tuple[str, str, str]:
     .refs-list li {{ margin-bottom: 0.6rem; }}
     .refs-list a {{ color: var(--navy); text-decoration: none; }}
     .refs-list a:hover {{ text-decoration: underline; }}
+    html[data-lang="zh"] .lang-en {{ display: none !important; }}
+    html:not([data-lang="zh"]) .lang-zh {{ display: none !important; }}
+    html[data-lang="zh"] body {{
+      font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", var(--font-serif);
+    }}
     .flash-target {{ animation: targetFlash 1.4s ease; }}
     @keyframes targetFlash {{
       0% {{ background-color: var(--flash); }}
@@ -1466,47 +1506,74 @@ def build_outputs() -> tuple[str, str, str]:
   <div class="progress-bar" id="progressBar"></div>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#top">The base-<em>b</em> irrationality exponent of &pi; is one</a>
+      <a class="brand" href="#top"><span class="lang-en">The base-<em>b</em> irrationality exponent of &pi; is one</span><span class="lang-zh">&pi; 的 <em>b</em> 进制无理性指数为 1</span></a>
       <div class="actions">
-        <a class="btn btn-primary" href="main.pdf">Download PDF</a>
-        <button class="btn" id="bibBtn" type="button">Copy BibTeX</button>
+        <a class="btn btn-primary" href="main.pdf"><span class="lang-en">Download PDF</span><span class="lang-zh">下载 PDF</span></a>
+        <button class="btn" id="bibBtn" type="button"><span class="lang-en">Copy BibTeX</span><span class="lang-zh">复制 BibTeX</span></button>
         <a class="btn" href="{REPO_URL}/blob/main/paper/main.md" target="_blank" rel="noopener">Markdown</a>
         <a class="btn" href="{REPO_URL}/blob/main/lean/Main.lean" target="_blank" rel="noopener">Lean 4</a>
         <a class="btn" href="{REPO_URL}" target="_blank" rel="noopener">GitHub</a>
-        <button class="btn" id="themeBtn" type="button" aria-label="Toggle color theme">Theme</button>
+        <button class="btn" id="langBtn" type="button" aria-label="Switch language">中文</button>
+        <button class="btn" id="themeBtn" type="button" aria-label="Toggle color theme"><span class="lang-en">Theme</span><span class="lang-zh">主题</span></button>
       </div>
     </div>
   </header>
 
   <div class="layout" id="top">
     <aside class="toc-sidebar" aria-label="Table of contents">
-      <div class="toc-title">Contents</div>
-      <ul class="toc-list">
+      <div class="toc-title"><span class="lang-en">Contents</span><span class="lang-zh">目录</span></div>
+      <ul class="toc-list lang-en">
         {toc_html}
+      </ul>
+      <ul class="toc-list lang-zh">
+        {toc_html_zh}
       </ul>
     </aside>
 
     <main class="paper-main">
-      <header class="paper-header">
-        <h1>The base-<span class="math-inline">$b$</span> irrationality exponent of <span class="math-inline">$\\pi$</span> is one</h1>
-        <div class="author-name">Yin-Kai Yu</div>
-        <div class="author-affil">Institute of Physics, Chinese Academy of Sciences</div>
-        <div class="author-meta"><a href="mailto:yuyinkai@iphy.ac.cn"><code>yuyinkai@iphy.ac.cn</code></a> &middot; December 2026</div>
-      </header>
+      <div class="lang-en">
+        <header class="paper-header">
+          <h1>The base-<span class="math-inline">$b$</span> irrationality exponent of <span class="math-inline">$\\pi$</span> is one</h1>
+          <div class="author-name">Yin-Kai Yu</div>
+          <div class="author-affil">Institute of Physics, Chinese Academy of Sciences</div>
+          <div class="author-meta"><a href="mailto:yuyinkai@iphy.ac.cn"><code>yuyinkai@iphy.ac.cn</code></a> &middot; December 2026</div>
+        </header>
 
-      <section id="abstract" class="abstract-box">
-        <div class="abstract-label">Abstract</div>
-        {abs_html}
-      </section>
+        <section id="abstract" class="abstract-box">
+          <div class="abstract-label">Abstract</div>
+          {abs_html}
+        </section>
 
-      <div class="msc-line">
-        <strong>2020 Mathematics Subject Classification.</strong> Primary 11J82; Secondary 11J70, 11K16.<br>
-        <strong>Keywords.</strong> Irrationality exponent, rational approximation, <span class="math-inline">$\\pi$</span>, smooth denominators, continued fractions, base-<span class="math-inline">$b$</span> expansion.
+        <div class="msc-line">
+          <strong>2020 Mathematics Subject Classification.</strong> Primary 11J82; Secondary 11J70, 11K16.<br>
+          <strong>Keywords.</strong> Irrationality exponent, rational approximation, <span class="math-inline">$\\pi$</span>, smooth denominators, continued fractions, base-<span class="math-inline">$b$</span> expansion.
+        </div>
+
+        {body_html}
       </div>
 
-      {body_html}
+      <div class="lang-zh">
+        <header class="paper-header">
+          <h1>圆周率 <span class="math-inline">$\\pi$</span> 的 <span class="math-inline">$b$</span> 进制无理性指数为 <span class="math-inline">$1$</span></h1>
+          <div class="author-name">Yin-Kai Yu</div>
+          <div class="author-affil">中国科学院物理研究所（Institute of Physics, Chinese Academy of Sciences）</div>
+          <div class="author-meta"><a href="mailto:yuyinkai@iphy.ac.cn"><code>yuyinkai@iphy.ac.cn</code></a> &middot; 2026 年 12 月</div>
+        </header>
 
-      <h2 id="sec-references" class="sec-heading">References</h2>
+        <section id="abstract-zh" class="abstract-box">
+          <div class="abstract-label">摘要</div>
+          {abs_html_zh}
+        </section>
+
+        <div class="msc-line">
+          <strong>2020 数学主题分类：</strong>主分类 11J82；次分类 11J70, 11K16。<br>
+          <strong>关键词：</strong>无理性指数，有理逼近，<span class="math-inline">$\\pi$</span>，光滑分母，连分数，<span class="math-inline">$b$</span> 进制展开。
+        </div>
+
+        {body_html_zh}
+      </div>
+
+      <h2 id="sec-references" class="sec-heading"><span class="lang-en">References</span><span class="lang-zh">参考文献</span></h2>
       <ol class="refs-list">
         {refs_html}
       </ol>
@@ -1556,6 +1623,24 @@ def build_outputs() -> tuple[str, str, str]:
         localStorage.setItem("paper-theme", next);
       }});
 
+      const langBtn = document.getElementById("langBtn");
+      const applyLang = function (lang) {{
+        root.setAttribute("data-lang", lang);
+        root.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
+        langBtn.textContent = lang === "zh" ? "EN" : "中文";
+        document.title = lang === "zh"
+          ? "圆周率 pi 的 b 进制无理性指数为 1 — Yin-Kai Yu"
+          : "The base-b irrationality exponent of pi is one — Yin-Kai Yu";
+      }};
+      const urlLang = new URLSearchParams(window.location.search).get("lang");
+      const initLang = (urlLang === "zh" || urlLang === "en") ? urlLang : (localStorage.getItem("paper-lang") || "en");
+      applyLang(initLang);
+      langBtn.addEventListener("click", function () {{
+        const next = root.getAttribute("data-lang") === "zh" ? "en" : "zh";
+        applyLang(next);
+        localStorage.setItem("paper-lang", next);
+      }});
+
       const bar = document.getElementById("progressBar");
       const updateProgress = function () {{
         const h = document.documentElement.scrollHeight - window.innerHeight;
@@ -1565,13 +1650,12 @@ def build_outputs() -> tuple[str, str, str]:
       updateProgress();
 
       const tocLinks = Array.from(document.querySelectorAll(".toc-list a"));
-      const targets = tocLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      const targets = Array.from(new Set(tocLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean)));
       const observer = new IntersectionObserver(entries => {{
         entries.forEach(entry => {{
           if (entry.isIntersecting) {{
             tocLinks.forEach(a => a.classList.remove("active"));
-            const active = document.querySelector('.toc-list a[href="#' + entry.target.id + '"]');
-            if (active) active.classList.add("active");
+            document.querySelectorAll('.toc-list a[href="#' + entry.target.id + '"]').forEach(a => a.classList.add("active"));
           }}
         }});
       }}, {{ rootMargin: "-15% 0px -70% 0px" }});

@@ -6,12 +6,14 @@ on:
     paths:
       - "paper/**"
       - "scripts/export_paper.py"
+      - "scripts/paper_zh.py"
       - "docs/**"
       - ".github/workflows/paper.yml"
   pull_request:
     paths:
       - "paper/**"
       - "scripts/export_paper.py"
+      - "scripts/paper_zh.py"
       - "docs/**"
       - ".github/workflows/paper.yml"
   workflow_dispatch:

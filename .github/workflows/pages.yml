@@ -9,6 +9,7 @@ on:
       - "paper/refs.bib"
       - "paper/figures/**"
       - "scripts/export_paper.py"
+      - "scripts/paper_zh.py"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
