@@ -29,17 +29,17 @@ Institute of Physics, Chinese Academy of Sciences · [`yuyinkai@iphy.ac.cn`](mai
 
 ## Overview of Results
 
-For every integer base $b \ge 2$, the base-$b$ irrationality exponent $\mu_b(\pi)$ is proved to equal $1$, which is the optimal lower bound shared by Lebesgue-almost every real number and by irrational algebraic numbers. Equivalently, for every $\varepsilon > 0$ and all sufficiently large integers $n$,
+For every integer base $b \ge 2$, the base-*b* irrationality exponent $\mu_b(\pi)$ is proved to equal $1$, which is the optimal lower bound shared by Lebesgue-almost every real number and by irrational algebraic numbers. Equivalently, for every $\varepsilon > 0$ and all sufficiently large integers $n$,
 
 $$
 \left|\pi - \frac{p}{b^n}\right| > b^{-n(1+\varepsilon)} \qquad \text{for all } p \in \mathbb{Z}.
 $$
 
-Three further consequences follow from this base-$b$ theorem:
+Three further consequences follow from this base-*b* theorem:
 
 - **Uniform $S$-smooth lower bound (Theorem 1.2).** For every finite set of primes $S$ and every $\varepsilon > 0$, $|\pi - p/q| > q^{-1-\varepsilon}$ holds for all $p \in \mathbb{Z}$ and all sufficiently large $S$-smooth integers $q$.
 - **Unbounded prime factors of convergent denominators (Corollary 1.3).** Whenever $p_k/q_k$ satisfies $q_k \to \infty$ and $|\pi - p_k/q_k| \le q_k^{-1-\delta}$ for some fixed $\delta > 0$, the greatest prime factor $P(q_k)$ tends to infinity. In particular, this holds for the simple continued-fraction convergents to $\pi$.
-- **Superlogarithmic digit changes in every base $b \ge 2$ (Corollary 1.4).** The number $C_b(N)$ of digit changes among the first $N$ base-$b$ fractional digits of $\pi$ satisfies $C_b(N)/\log N \to \infty$. In base $2$, both the count of zeros and the count of ones among the first $N$ binary digits exceed any constant multiple of $\log N$ for large $N$.
+- **Superlogarithmic digit changes in every base $b \ge 2$ (Corollary 1.4).** The number $C_b(N)$ of digit changes among the first $N$ base-*b* fractional digits of $\pi$ satisfies $C_b(N)/\log N \to \infty$. In base $2$, both the count of zeros and the count of ones among the first $N$ binary digits exceed any constant multiple of $\log N$ for large $N$.
 
 <div align="center">
 <img src="paper/figures/parameter-wedge.svg" alt="Admissible parameter wedge A^2 < theta < A < 1 comparing the general-denominator nu = 2 barrier against common-base lines" width="600">
@@ -58,7 +58,7 @@ Even with $\mu(\pi) = 2$ known from the upstream separated-weight interpolation 
 | Theorem 1.2 (finite generators) | `PiPower.smooth_bound` | Machine-checked in Lean 4.36.0 |
 | Theorem 1.2 ($S$-smooth form) | `PiPower.prime_support_bound` | Machine-checked in Lean 4.36.0 |
 | Corollary 1.3 ($\delta = 1$ / $q^{-2}$ approximants) | `PiPower.large_prime_of_good_approximation` | Lean proves the $\delta = 1$ case (`q^{-2}`); arbitrary $\delta > 0$ and convergents follow from `PiPower.prime_support_bound` via Section 5.2 |
-| Corollary 1.4 (base-$b$ digits) | — | Proved on paper from Theorem 1.2 in Section 5.2 |
+| Corollary 1.4 (base-*b* digits) | — | Proved on paper from Theorem 1.2 in Section 5.2 |
 
 See [docs/verification.md](docs/verification.md) and [verification/axioms.txt](verification/axioms.txt) for exact details on axioms, upstream provenance, and proof-to-Lean correspondence.
 
