@@ -2,6 +2,11 @@
 
 All notable updates to the manuscript, synchronized readers, repository infrastructure, and verification records are documented in this file.
 
+## [1.2.0] - 2026-12-04
+
+- Lean now covers all 12 numbered results in the manuscript. The theorem index and recorded axiom audit accompany the proofs.
+- The manuscript clarifies the digit-change index range in Corollary 1.4 and describes the expanded formalization.
+
 ## [1.1.0] - 2026-12-04
 
 ### Manuscript & Typography
