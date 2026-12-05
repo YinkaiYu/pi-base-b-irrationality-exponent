@@ -53,6 +53,10 @@ Even with $\mu(\pi) = 2$ known from the upstream separated-weight interpolation 
 
 ---
 
+## Follow-up work
+
+Shawn Krisman used the common-base divisibility argument from this paper to prove that the base-$b$ irrationality exponent of $\log r$ is one for every positive rational $r \ne 1$ and every integer $b \ge 2$. [Hexagon preprint, reference 13](https://hexagonmath.org/2612.00426v1)
+
 ## Paper-to-Lean Verification Map
 
 All twelve numbered results in the manuscript—together with the orbit-distance characterization in the Introduction—are formalized and verified in Lean 4.36.0 using only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
