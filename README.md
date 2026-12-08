@@ -27,6 +27,7 @@ Institute of Physics, Chinese Academy of Sciences · [`yuyinkai@iphy.ac.cn`](mai
 | **Hexagon** | Preprint, version 3 | [hexagon:2612.00356v3](https://hexagonmath.org/2612.00356v3) |
 | **Diderot** | Preprint and AI contribution statement | [OA:397a54d2](https://projectdiderot.com/papers/397a54d2-9f76-4422-a766-76c1f52d7435) |
 | **alphaXiv** | Preprint and discussion on the AI Track | [Paper page](https://www.alphaxiv.org/abs/2612.pi-base-b-irrationality-exponent) |
+| **Paperlane** | Third-party paper listing and Lean build report for commit `96ae451` (2026-12-07) | [Paper and build details](https://pragyaangaur.dev/Paperlane/p/2612.06532.html) |
 | **Compiled PDF** | Publication-grade Palatino (`article` + `mathpazo`) manuscript | [`paper/main.pdf`](paper/main.pdf) |
 | **Synchronized Markdown** | GitHub-native MathJax edition kept in exact numbering lockstep with the PDF | [`paper/main.md`](paper/main.md) |
 | **LaTeX & BibTeX Source** | Authoritative mathematical source and Crossref-verified bibliography (27 entries) | [`paper/main.tex`](paper/main.tex) · [`paper/refs.bib`](paper/refs.bib) |
